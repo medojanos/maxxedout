@@ -3,7 +3,6 @@ import { Text, Pressable } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 // Misc
-import Constants from "expo-constants";
 import ModalOverlay from "../ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
 
@@ -34,6 +33,10 @@ export default function SaveModal( { saveModal, setSaveModal, setWorkout, body, 
                         const data = await res.json();
                         setStatus(data.error);
                     }
+                    setSaveModal(false);
+                })
+                .catch(() => {
+                    setStatus("Network error");
                     setSaveModal(false);
                 });
             }}>

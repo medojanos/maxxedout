@@ -2,12 +2,12 @@
 import { View, Text, ScrollView, Pressable, Platform, TextInput } from "react-native";
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
-import Ionicons from "react-native-vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import dayjs from "dayjs";
 import * as Notifications from "expo-notifications";
 
 // Misc
-import WorkoutModal from "../../components/modals/WorkoutModal";
+import PlanSelectModal from "../../components/modals/PlanSelectModal";
 import SaveModal from "../../components/modals/SaveModal";
 import CancelModal from "../../components/modals/CancelModal";
 import { Context } from "../../misc/Provider";
@@ -21,7 +21,7 @@ import AlertBox from "../../components/AlertBox";
 import ModalOverlay from "../../components/ModalOverlay";
 
 export default function Tracker() {
-    const { userData, workout, setWorkout, token } = useContext(Context);
+    const { userData, workout, setWorkout } = useContext(Context);
 
     const navigation = useNavigation();
     const [offline, setOffline] = useState(false);
@@ -38,7 +38,7 @@ export default function Tracker() {
     const [saveModal, setSaveModal] = useState(false);
     const [cancelModal, setCancelModal] = useState(false);
     const [cardioModal, setCardioModal] = useState(false);
-    const [workoutModal, setWorkoutModal] = useState(false);
+    const [planSelectModal, setPlanSelectModal] = useState(false);
 
     const [quote, setQuote] = useState(RandomQuote());
 
@@ -152,22 +152,19 @@ export default function Tracker() {
     }
 
     return (
-        <ScrollView contentContainerStyle={MainStyle.content}>
-            <Text style={MainStyle.titleText}>{userData ? "Welcome, " + userData.nickname : ""}</Text>
-            <Text style={[MainStyle.screenTitle, MainStyle.sectionDescription]}>Tracker</Text>
+        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+            <AlertBox message={status} visible={!!status} />
+            <Text style={[MainStyle.titleText, MainStyle.sectionDescription]}>{userData ? "Welcome, " + userData.nickname : ""}</Text>
             {
             workout ?
                 <>
                     {workout.type !== "cardio" ? 
                     <>
-                        <View style={MainStyle.container}>
+                        <View style={[MainStyle.container, MainStyle.callout]}>
                             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                                 <Text style={MainStyle.strongText}>{workout.name}</Text>
                                 <Text style={MainStyle.lightText}>{durationTimer}</Text>
                             </View>
-                            {/*
-                            estimatedTime ? <Text style={MainStyle.lightText}>Estimated time remaining:{displayTime(estimatedTime,"h m")}</Text> : null
-                            */}
                             <Pressable
                                 style={MainStyle.button}
                                 onPress={() => navigation.navigate("Workout")}>
@@ -186,7 +183,7 @@ export default function Tracker() {
                                 </Pressable>
                                 <Pressable
                                     onPress={() => {handleTimer("start")}}>
-                                    <Ionicons name="play-circle" size={Var.iconSizes.xxl} color={Var.red}></Ionicons>
+                                    <Ionicons name="play-circle" size={Var.iconSizes.xl} color={Var.red}></Ionicons>
                                 </Pressable>
                                 <Pressable
                                     onPress={() => {handleTimer("reset")}}>
@@ -196,8 +193,7 @@ export default function Tracker() {
                         </View>
                     </>
                     :
-                    <View style={MainStyle.container}>
-                        <Text style={MainStyle.lightText}>{status}</Text>
+                    <View style={[MainStyle.container, MainStyle.callout]}>
                         <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                                 <Text style={[MainStyle.containerTitle, MainStyle.spacingEndSmall]}>{workout.name}</Text>
@@ -242,7 +238,6 @@ export default function Tracker() {
                             started_at: workout.started_at,
                             ended_at: dayjs().format("YYYY-MM-DD HH:mm:ss")
                         }}
-                        token={token}
                         setStatus={setStatus}
                     />
                     <CancelModal
@@ -259,7 +254,7 @@ export default function Tracker() {
                             <Text style={MainStyle.lightText}>Or start a blank one</Text>
                         </View>
                         <Pressable
-                            onPress={() => {setWorkoutModal(true)}}>
+                            onPress={() => {setPlanSelectModal(true)}}>
                             <Ionicons style={MainStyle.autoMargin} name="play-circle" size={Var.iconSizes.xl} color={Var.white}></Ionicons>
                         </Pressable> 
                     </View>
@@ -284,11 +279,11 @@ export default function Tracker() {
                     {quote}
                 </Text>
             </View>
-            <WorkoutModal 
-                visible={workoutModal} 
-                Close={() => setWorkoutModal(false)}
+            <PlanSelectModal
+                visible={planSelectModal}
+                Close={() => setPlanSelectModal(false)}
                 isOffline={setOffline}>
-            </WorkoutModal>
+            </PlanSelectModal>
         </ScrollView>
     );
 }

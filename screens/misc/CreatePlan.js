@@ -1,36 +1,30 @@
 // React
 import { View, Text, Pressable, TextInput, ScrollView } from "react-native";
-import Ionicons from "react-native-vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useNavigation } from "@react-navigation/native";
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext } from "react";
 
 // Misc
 import { Context } from "../../misc/Provider";
 import AddExercise from "../../components/AddExercise";
 import ExerciseInfoModal from "../../components/modals/ExerciseInfoModal";
 import ReArrange from "../../components/ReArrange";
-import Constants from 'expo-constants';
 import KeyboardView from "../../components/KeyboardView";
 import useApiFetch from "../../misc/ApiFetch";
+import AlertBox from "../../components/AlertBox";
 
 // Style
 import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle"
 
-export default function CreateWorkout() {
-    const [searchModal, setSearchModal] = useState();
+export default function CreatePlan() {
+    const [searchModal, setSearchModal] = useState(false);
     const [status, setStatus] = useState("");
 
     const navigation = useNavigation();
     const apiFetch = useApiFetch();
 
-    const {planDraft, setPlanDraft, token, Refresh} = useContext(Context);
-
-    useEffect(() => {
-        if (!status) return;
-        const timeout = setTimeout(() => setStatus(""), 2000)
-        return () => clearTimeout(timeout);
-    }, [status])
+    const {planDraft, setPlanDraft, Refresh} = useContext(Context);
 
     function addExercise(id, name, type, muscle_groups) {
         if (planDraft.exercises.some(ex => ex.name == name)) return setStatus("Exercise already added");
@@ -56,16 +50,17 @@ export default function CreateWorkout() {
     }
 
     function updateExercise(index, text, prop) {
+        if (prop === "name" && planDraft.exercises.some((exercise, i) => i !== index && exercise.name === text)) {
+            setStatus("Cannot have duplicate exercise names");
+            return;
+        }
+
         setPlanDraft(prev => ({
             ...prev,
             exercises : prev.exercises.map((exercise, i) => {
                 if (index == i) {
                     switch (prop) {
                         case "name":
-                            if (planDraft.exercises.some(ex => ex.name == text)) {
-                                setStatus("Cannot have duplicate exercise names");
-                                return exercise;
-                            };
                             return {...exercise, name : text}
                         case "sets":
                             return {...exercise, sets : text}
@@ -79,7 +74,7 @@ export default function CreateWorkout() {
     return (
         <KeyboardView>
             <ScrollView contentContainerStyle={MainStyle.content}>
-                {status ? <Text style={MainStyle.lightText}>{status}</Text> : null}
+                <AlertBox message={status} visible={!!status} />
                 <TextInput 
                     placeholder="Enter workout name..." 
                     value={planDraft.name || ""}
@@ -127,7 +122,6 @@ export default function CreateWorkout() {
                                         style={[MainStyle.input, MainStyle.setInput]}
                                         value={planDraft.exercises[index].sets}
                                         placeholder="set"
-                                        onFocus={() => {}}
                                         onChangeText={text => {
                                             if (!/^\d*$/.test(text)) return;
                                             updateExercise(index, text, "sets");

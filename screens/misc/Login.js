@@ -7,15 +7,9 @@ import { Context } from "../../misc/Provider";
 import Constants from 'expo-constants';
 
 // Style
-import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle";
 import AlertBox from "../../components/AlertBox";
 const LoginStyle = StyleSheet.create({
-    statusText : {
-        color: Var.white,
-        fontSize: 20,
-        textAlign: "center"
-    },
     forgotPassword: {
         textAlign: "center",
         textDecorationLine: "underline",
@@ -82,7 +76,7 @@ export default function Login() {
                         style={MainStyle.input}
                         onChangeText={setPassword}
                         secureTextEntry/>
-                <AlertBox closable heading={heading} message={status} onClose={() => setAlert(false)} visible={alert}/>
+                <AlertBox heading={heading} message={status} onClose={() => setAlert(false)} visible={alert}/>
                 </View>
             </View>
             <View style={{height: "40%"}}>

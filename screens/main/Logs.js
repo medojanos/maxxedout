@@ -5,7 +5,6 @@ import { Calendar } from "react-native-calendars";
 
 // Misc
 import { Context } from "../../misc/Provider";
-import Constants from 'expo-constants';
 import AlertBox from "../../components/AlertBox";
 import useApiFetch from "../../misc/ApiFetch";
 
@@ -45,7 +44,10 @@ export default function Logs() {
 
     function fetchMarkedDates(date) {
         apiFetch("/workouts?month=" + date.year + "-" + String(date.month).padStart(2, '0'))
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => {
             const marks = {};
             data.data.forEach(workout => {
@@ -53,6 +55,7 @@ export default function Logs() {
             })
             setMarkedDates(marks);
         })
+        .catch(() => setOffline(true))
     }
 
     function fetchWorkouts(url, param) {
@@ -70,7 +73,11 @@ export default function Logs() {
     }
 
     return (
-        <ScrollView contentContainerStyle={MainStyle.content}>
+        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+            <AlertBox
+                message={status || "Could not load workout logs"}
+                visible={!!status || offline}
+            />
             <View>
                 <Text style={MainStyle.screenTitle}>Training log.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Keep track of your previous workouts</Text>
@@ -113,8 +120,7 @@ export default function Logs() {
                 )) 
                 : 
                 <Text style={MainStyle.lightText}>Your logs will be displayed here!</Text>
-                :
-                <AlertBox message="Could not load workout logs" visible={offline}></AlertBox>
+                : null
             }
         </ScrollView>
     );

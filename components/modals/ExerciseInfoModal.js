@@ -1,12 +1,11 @@
 // React
 import { View, Text, Pressable} from "react-native";
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 // Misc
-import { Context } from "../../misc/Provider";
-import Constants from 'expo-constants';
 import ModalOverlay from "../ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
+import AlertBox from "../AlertBox";
 
 // Style
 import MainStyle from "../../style/MainStyle"
@@ -14,13 +13,18 @@ import MainStyle from "../../style/MainStyle"
 export default function ExerciseInfoModal({id, name, maxWidth}) {
     const [exerciseInfos, setExerciseInfos] = useState();
     const [visible, setVisible] = useState(false);
+    const [error, setError] = useState(false);
 
     const apiFetch = useApiFetch();
 
     useEffect(() => {
         apiFetch("/exercises/" + id)
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setExerciseInfos(data.data))
+        .catch(() => setError(true))
     }, [id]);
 
     return (
@@ -32,6 +36,7 @@ export default function ExerciseInfoModal({id, name, maxWidth}) {
             </Pressable>
             <ModalOverlay visible={visible} onClose={() => setVisible(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>{exerciseInfos?.name}</Text>
+                <AlertBox message="Could not load exercise details" visible={error} />
                 {exerciseInfos ? (
                     <View>
                         <Text style={MainStyle.lightText}>Type: {exerciseInfos.type}</Text>

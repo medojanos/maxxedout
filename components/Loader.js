@@ -8,7 +8,7 @@ import MainStyle from "../style/MainStyle";
 export default function Loader() {
     return (
         <SafeAreaView style={MainStyle.content}> 
-                    <ScrollView contentContainerStyle={{flex : 1, justifyContent : "center", alignItems : "center"}}>
+            <ScrollView contentContainerStyle={{flex : 1, justifyContent : "center", alignItems : "center"}}>
                 <Text style={MainStyle.lightText}>Loading...</Text>
             </ScrollView>
         </SafeAreaView>

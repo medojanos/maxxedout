@@ -1,6 +1,6 @@
 // React
-import { View, Text, Pressable, Modal, TextInput, ScrollView} from "react-native";
-import Ionicons from "react-native-vector-icons/Ionicons";
+import { View, Text, Pressable, TextInput, ScrollView} from "react-native";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useState, useEffect, useContext } from "react";
 
 // Misc
@@ -8,9 +8,9 @@ import AddExercise from "../AddExercise";
 import { Context } from "../../misc/Provider";
 import ExerciseInfoModal from "./ExerciseInfoModal";
 import ReArrange from "../ReArrange";
-import Constants from 'expo-constants';
 import ModalOverlay from "../ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
+import AlertBox from "../AlertBox";
 
 // Style
 import * as Var from "../../style/Variables"
@@ -19,26 +19,25 @@ import MainStyle from "../../style/MainStyle"
 export default function PlanModal({ Close, visible, id, name }) {
     const [plan, setPlan] = useState({ id: 0, name: "", ownIndex: 0, exercises: [] });
     const [deleteModal, setDeleteModal] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
     const [searchModal, setSearchModal] = useState(false);
     const [status, setStatus] = useState("");
 
     const apiFetch = useApiFetch();
 
-    const { token, Refresh } = useContext(Context);
+    const { Refresh } = useContext(Context);
 
-    useEffect(() => {
-        if (!status) return;
-        const timeout = setTimeout(() => setStatus(""), 2000)
-        return () => clearTimeout(timeout);
-    }, [status])
-    
     useEffect(() => {
         if (!id) return;
 
         apiFetch("/plans/" + id)
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setPlan({ id: id, name: name, ownIndex: 0, exercises: Array.from(data.data, ex => ({id: ex.id, name: ex.name, sets: ex.sets == 0 ? "" : ex.sets.toString()})) }))
-    }, [id, name, token]);
+        .catch(() => setStatus("Network error"))
+    }, [id, name]);
 
     function addExercise(id, name) {
         if (plan.exercises.some(ex => ex.name == name)) return setStatus("Exercise already added");
@@ -58,16 +57,17 @@ export default function PlanModal({ Close, visible, id, name }) {
     }
 
     function updateExercise(index, text, prop) {
+        if (prop === "name" && plan.exercises.some((exercise, i) => i !== index && exercise.name === text)) {
+            setStatus("Cannot have duplicate exercise names");
+            return;
+        }
+
         setPlan(prev => ({
             ...prev,
             exercises : prev.exercises.map((exercise, i) => {
                 if (index == i) {
                     switch (prop) {
                         case "name":
-                            if (plan.exercises.some(ex => ex.name == text)) {
-                                setStatus("Cannot have duplicate exercise names");
-                                return exercise;
-                            };
                             return {...exercise, name : text}
                         case "sets":
                             return {...exercise, sets : text}
@@ -84,8 +84,8 @@ export default function PlanModal({ Close, visible, id, name }) {
 
     return (
         <ModalOverlay visible={visible} onClose={Close}>
-            <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Edit workout plan</Text>
-            {status ? <Text style={MainStyle.lightText}>{status}</Text> : null}
+            <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Edit plan</Text>
+            <AlertBox message={status} visible={!!status} />
             <TextInput 
                 style={MainStyle.input} 
                 value={plan.name} 
@@ -142,12 +142,13 @@ export default function PlanModal({ Close, visible, id, name }) {
                 ownIndex={plan.ownIndex}
                 Close={() => setSearchModal(false)}>
             </AddExercise>
-            <Pressable style={[MainStyle.secondaryButton, {borderColor: Var.red}]} onPress={() => {setDeleteModal(true)}}><Text style={MainStyle.buttonText}>Delete workout plan</Text></Pressable>
+            <Pressable style={[MainStyle.secondaryButton, {borderColor: Var.red}]} onPress={() => {setDeleteModal(true)}}><Text style={MainStyle.buttonText}>Delete plan</Text></Pressable>
             <ModalOverlay visible={deleteModal} onClose={() => setDeleteModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>
                     Are you sure you want to delete
                     <Text style={{fontStyle: "italic"}}> {name}</Text> ?
                 </Text>
+                <AlertBox message={deleteError} visible={!!deleteError} />
                 <Pressable style={MainStyle.secondaryButton} onPress={() => setDeleteModal(false)}>
                     <Text style={MainStyle.buttonText}>No</Text>
                 </Pressable>
@@ -158,8 +159,9 @@ export default function PlanModal({ Close, visible, id, name }) {
                             setDeleteModal(false);
                             Refresh();
                             Close();
-                        }
+                        } else setDeleteError("Could not delete plan");
                     })
+                    .catch(() => setDeleteError("Network error"))
                 }}>
                     <Text style={MainStyle.buttonText}>Yes</Text>
                 </Pressable>
@@ -168,10 +170,6 @@ export default function PlanModal({ Close, visible, id, name }) {
                 <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} onPress={() => {
                     apiFetch("/plans/" + id, {
                         method: "PATCH",
-                        headers: {
-                            "Authorization" : token,
-                            "Content-Type" : "application/json"
-                        },
                         body: JSON.stringify({
                             name: plan.name,
                             exercises: plan.exercises.map((exercise, index) => ({

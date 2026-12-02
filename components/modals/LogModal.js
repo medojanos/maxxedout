@@ -1,14 +1,14 @@
 // React
 import { View, Text, Pressable, ScrollView} from "react-native";
 import { useContext, useState } from "react";
-import Ionicons from "react-native-vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 // Misc
 import { Context } from "../../misc/Provider";
-import Constants from 'expo-constants';
 import displayTime from "../../misc/DisplayTime";
 import ModalOverlay from "../ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
+import AlertBox from "../AlertBox";
 
 // Style
 import * as Var from "../../style/Variables"
@@ -17,18 +17,25 @@ import MainStyle from "../../style/MainStyle"
 
 export default function LogModal({visible, Close, workouts, status}) {
     const [deleteModal, setDeleteModal] = useState(false);
+    const [workoutToDelete, setWorkoutToDelete] = useState(null);
+    const [deleteError, setDeleteError] = useState("");
     const { Refresh } = useContext(Context);
     const apiFetch = useApiFetch();
 
     return (
         <ModalOverlay visible={visible} onClose={Close}>
+            <AlertBox message={status} visible={!!status} />
             <ScrollView>
                 {workouts ? workouts.map(workout => (
                     <View key={workout.id} style={MainStyle.spacingAfterSmall}>
                         <View style={MainStyle.inlineContainer}>
                             <Text style={MainStyle.containerTitle}>{workout.name}</Text>
                             <Pressable
-                                onPress={() => setDeleteModal(true)}>
+                                onPress={() => {
+                                    setWorkoutToDelete(workout.id);
+                                    setDeleteError("");
+                                    setDeleteModal(true);
+                                }}>
                                 <Ionicons name="trash" size={Var.iconSizes.sm} color={Var.red}/>
                             </Pressable>
                         </View>
@@ -48,10 +55,11 @@ export default function LogModal({visible, Close, workouts, status}) {
                             </View>
                         ))}
                     </View> 
-                )) : <Text style={MainStyle.screenTitle}>{status}</Text>}
+                )) : <Text style={MainStyle.lightText}>No workout details found.</Text>}
             </ScrollView>
             <ModalOverlay visible={deleteModal} onClose={() => setDeleteModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Are you sure you want to delete this log?</Text>
+                <AlertBox message={deleteError} visible={!!deleteError} />
                 <Pressable
                     style={MainStyle.secondaryButton}
                     onPress={() => setDeleteModal(false)}>
@@ -60,16 +68,19 @@ export default function LogModal({visible, Close, workouts, status}) {
                 <Pressable
                     style={MainStyle.button}
                     onPress={() => {
-                        apiFetch("/workouts/" + workouts[0].id, {
+                        apiFetch("/workouts/" + workoutToDelete, {
                             method: "DELETE"
                         })
-                        .then(res => {
-                            if (res.ok) {
-                                Refresh();
-                                setDeleteModal(false);
-                                Close();
+                        .then(async res => {
+                            if (!res.ok) {
+                                const data = await res.json();
+                                throw new Error(data.error || "Could not delete workout");
                             }
+                            Refresh();
+                            setDeleteModal(false);
+                            Close();
                         })
+                        .catch(error => setDeleteError(error.message || "Network error"))
                     }}>
                     <Text style={MainStyle.buttonText}>Yes</Text>
                 </Pressable>

@@ -2,7 +2,6 @@
 import { View, Text, ScrollView, Pressable, TextInput } from "react-native";
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useState, useEffect } from "react";
-import Constants from 'expo-constants';
 
 // Misc
 import ModalOverlay from "./ModalOverlay";
@@ -15,7 +14,7 @@ import MainStyle from "../style/MainStyle"
 import { StyleSheet } from "react-native";
 const AddExerciseStyle = StyleSheet.create({
     listItems : {
-        backgroundColor: Var.navyBlue,
+        backgroundColor: Var.surface,
         padding: Var.spacing.md,
         fontSize: 15,
         color: Var.white,
@@ -38,13 +37,20 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
 
     useEffect(() => {
         apiFetch("/exercises")
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setExercises(data.data))
         .catch(() => setOffline(true));
 
         apiFetch("/muscle_groups")
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setMuscleGroups(data.data))
+        .catch(() => setOffline(true));
     },[])
 
     const filteredExercises = exercises

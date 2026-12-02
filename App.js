@@ -1,8 +1,8 @@
 // React
 import { useContext, useEffect, useState } from "react";
 import * as Notifications from 'expo-notifications';
+import { useFonts } from "expo-font";
 import { Platform } from "react-native";
-import * as NavigationBar from "expo-navigation-bar";
 
 // Screens
 import Login from "./screens/misc/Login";
@@ -25,7 +25,6 @@ Notifications.setNotificationHandler({
 
 async function loadSettings() {
     if (Platform.OS === "android") {
-        NavigationBar.setVisibilityAsync("hidden");
         await Notifications.setNotificationChannelAsync("resting-timer", {
             name: "Resting Timer",
             importance: Notifications.AndroidImportance.HIGH,
@@ -42,6 +41,9 @@ async function loadSettings() {
 export default function App() {
     const { userData, setUserData, setWorkout} = useContext(Context);
 
+    const [fontsLoaded, fontError] = useFonts({
+        Ionicons: require("@react-native-vector-icons/ionicons/fonts/Ionicons.ttf")
+    });
     const apiFetch = useApiFetch();
 
     const [loading, setLoading] = useState(true);
@@ -70,7 +72,8 @@ export default function App() {
         Load();
     }, [])
 
-    if (loading) return <Loader/>;
+    if (fontError) throw fontError;
+    if (loading || !fontsLoaded) return <Loader/>;
     
     return userData ? <Main/> : <Login/>
 }

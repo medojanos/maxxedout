@@ -1,6 +1,6 @@
 // React
-import { View, Text, ScrollView, Pressable, Alert } from "react-native";
-import Ionicons from "react-native-vector-icons/Ionicons";
+import { View, Text, ScrollView, Pressable } from "react-native";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useState, useEffect, useContext } from "react";
 import { useNavigation } from "@react-navigation/native";
 
@@ -15,7 +15,7 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle"
 import AlertBox from "../../components/AlertBox";
 
-export default function Workouts() {
+export default function Plans() {
     const [planModal, setPlanModal] = useState(false);
     const [planInfoModal, setPlanInfoModal] = useState(false);
     const [plans, setPlans] = useState();
@@ -31,16 +31,19 @@ export default function Workouts() {
 
     useEffect(() => {
         apiFetch("/plans")
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setPlans(data.data))
         .catch(() => setAlert(true))
     }, [refresh])
 
     return (
-        <ScrollView contentContainerStyle={MainStyle.content}>
-            <Text style={MainStyle.screenTitle}>Workouts</Text>
-            <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Create or edit your workout plans</Text>
-            <Pressable style={MainStyle.button} onPress={() => {navigation.navigate("CreateWorkout")}}>
+        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+            <Text style={MainStyle.screenTitle}>Plans.</Text>
+            <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Create or edit your training plans</Text>
+            <Pressable style={MainStyle.button} onPress={() => {navigation.navigate("CreatePlan")}}>
                 <Ionicons style={MainStyle.autoMargin} name="add-circle" size={Var.iconSizes.xl} color={Var.black}></Ionicons>
             </Pressable>
             {
@@ -69,7 +72,7 @@ export default function Workouts() {
                 : 
                 <Text style={MainStyle.lightText}>Your plans will be displayed here!</Text>
                 :
-                <AlertBox message="Could not load workout plans" visible={alert}></AlertBox>
+                <AlertBox message="Could not load plans" visible={alert}></AlertBox>
             }
             <PlanModal visible={planModal} Close={() => setPlanModal(false)} id={planId} name={planName}></PlanModal>
             <PlanInfoModal visible={planInfoModal} Close={() => setPlanInfoModal(false)} id={planId} name={planName}></PlanInfoModal>

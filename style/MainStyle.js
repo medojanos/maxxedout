@@ -4,25 +4,28 @@ import { StyleSheet } from "react-native";
 export default StyleSheet.create({
     /* LAYOUT */
     content: {
-        padding: Var.spacing.md,
+        padding: Var.spacing.lg,
         backgroundColor: Var.black,
         flexGrow: 1
     },
+    tabContent: {
+        paddingBottom: 110
+    },
     container : {
         padding: Var.spacing.lg,
-        backgroundColor: Var.darkGray,
+        backgroundColor: Var.surface,
         borderRadius: Var.borderRadius,
         width: "100%",
-        marginVertical: Var.spacing.sm,
-        borderWidth: 1,
-        borderColor: Var.gray
+        marginVertical: Var.spacing.sm
     },
     sectionContainer: {
-        marginBottom: Var.spacing.lg
+        marginBottom: Var.spacing.lg + Var.spacing.sm
     },
     callout: {
-        backgroundColor: Var.red,
+        backgroundColor: Var.darkGray,
         borderRadius: Var.borderRadius,
+        borderLeftWidth: 3,
+        borderLeftColor: Var.red,
         padding: Var.spacing.lg
     },
     inlineContainer : {
@@ -32,18 +35,39 @@ export default StyleSheet.create({
         marginBottom: Var.spacing.sm
     },
     tabBar: {
-        height: 65,
-        backgroundColor: Var.black,
-        padding: Var.spacing.md
+        position: "absolute",
+        left: Var.spacing.md,
+        right: Var.spacing.md,
+        bottom: Var.spacing.md,
+        height: 76,
+        borderRadius: Var.borderRadius,
+        backgroundColor: Var.darkGray,
+        paddingHorizontal: Var.spacing.md,
+        paddingTop: Var.spacing.sm,
+        paddingBottom: Var.spacing.sm,
+        borderTopWidth: 0,
+        elevation: 0
+    },
+    tabBarIconOnly: {
+        height: 64
+    },
+    tabBarIconPadding: {
+        paddingVertical: Var.spacing.sm / 2
+    },
+    tabBarItem: {
+        borderRadius: Var.borderRadius,
+        overflow: "hidden",
+        marginVertical: Var.spacing.sm / 2
     },
     calendar: {
         backgroundColor: Var.darkGray,
         borderRadius: Var.borderRadius,
         padding: Var.spacing.md,
-        marginBottom: Var.spacing.lg
+        marginBottom: Var.spacing.lg,
+        overflow: "hidden"
     },
     calendarArrow: {
-        backgroundColor: Var.gray,
+        backgroundColor: Var.black,
         borderRadius: Var.borderRadius,
         padding: Var.spacing.sm
     },
@@ -51,9 +75,6 @@ export default StyleSheet.create({
     /* SPACING */
     spacingAfterSmall: {
         marginBottom: Var.spacing.sm
-    },
-    spacingAfterLarge: {
-        marginBottom: Var.spacing.lg
     },
     spacingVerticalSmall: {
         marginVertical: Var.spacing.sm
@@ -90,76 +111,83 @@ export default StyleSheet.create({
     /* HEADINGS */
     titleText : {
         color: Var.white,
-        fontSize: Var.fontSize * 1.8,
-        fontWeight: "bold"
+        fontSize: Var.fontSize * 1.9,
+        fontWeight: "700",
+        letterSpacing: -0.5
     },
     screenTitle : {
         color: Var.white,
-        fontSize : Var.fontSize * 1.6,
-        fontWeight: "bold"
+        fontSize : Var.fontSize * 1.65,
+        fontWeight: "700",
+        letterSpacing: -0.35
     },
     containerTitle : {
         color: Var.white,
-        fontSize: Var.fontSize * 1.2,
-        fontWeight: "bold"
+        fontSize: Var.fontSize * 1.1,
+        fontWeight: "700"
     },
 
     /* TEXT */
     lightText : {
-        color: Var.white,
+        color: Var.muted,
         fontSize: Var.fontSize
     },
     strongText : {
         color: Var.white,
         fontSize: Var.fontSize,
-        fontWeight: "bold"
+        fontWeight: "600"
     },
     quoteText : {
         fontStyle: "italic", 
         textAlign: "center",
-        color: Var.white,
-        fontSize: Var.fontSize * 1.1
+        color: Var.muted,
+        fontSize: Var.fontSize
     },
 
     link : {
         color: Var.red,
-        textDecorationLine: "underline"
+        fontWeight: "600"
     },
     buttonText : {
         textAlign: "center",
         color: Var.white,
-        paddingVertical: Var.spacing.md,
-        paddingHorizontal: Var.spacing.md,
-        fontWeight: "bold"
+        paddingVertical: Var.spacing.sm,
+        paddingHorizontal: Var.spacing.sm,
+        fontWeight: "700",
+        fontSize: Var.fontSize - 1
     },
 
     /* BUTTONS, INPUTS */
     button : {
         backgroundColor: Var.red,
         borderRadius: Var.borderRadius,
-        marginVertical: Var.spacing.sm
+        marginVertical: Var.spacing.sm,
+        minHeight: 40,
+        justifyContent: "center"
     },
     secondaryButton : {
-        backgroundColor : Var.black,
+        backgroundColor : Var.darkGray,
         borderRadius : Var.borderRadius,
-        borderColor: Var.gray,
+        borderColor: Var.border,
         marginVertical: Var.spacing.sm,
-        borderWidth: 1
+        borderWidth: 1,
+        minHeight: 40,
+        justifyContent: "center"
     },
     buttonBlock : {
-        width : Var.fontSize * 5,
+        width : Var.fontSize * 6,
     },
 
     input : {
         backgroundColor: Var.black,
         color: Var.white,
         padding: Var.spacing.md,
-        borderRadius: Var.borderRadius,
-        borderWidth: 0,
+        borderRadius: Var.borderRadius - 4,
         maxWidth: "100%",
-        borderColor: Var.gray,
         borderWidth: 1,
-        marginVertical: Var.spacing.sm
+        borderColor: Var.border,
+        marginVertical: Var.spacing.sm,
+        minHeight: 46
     },
     setInput : {
         textAlign: "center",
@@ -183,17 +211,18 @@ export default StyleSheet.create({
     },
     alertBox: {
         borderRadius: Var.borderRadius,
-        borderColor: Var.red,
-        backgroundColor: Var.black,
+        borderColor: Var.border,
+        backgroundColor: Var.darkGray,
         padding: Var.spacing.md,
         borderWidth: 1,
+        borderLeftWidth: 3,
+        borderLeftColor: Var.red,
         marginVertical: Var.spacing.sm,
-        width: "auto",
-        margin: "auto"
+        width: "100%"
     },
     divider: {
         height: 1,
-        backgroundColor: Var.gray,
+        backgroundColor: Var.border,
         marginVertical: Var.spacing.md,
     }
 })

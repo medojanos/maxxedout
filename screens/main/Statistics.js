@@ -9,6 +9,7 @@ import useApiFetch from "../../misc/ApiFetch";
 
 // Style
 import MainStyle from "../../style/MainStyle"
+import displayTime from "../../misc/DisplayTime";
 
 function MostImpressive(squat, bench, deadlift) {
 
@@ -39,7 +40,6 @@ function MostImpressive(squat, bench, deadlift) {
 
 export default function Statistics() {
     const [statistics, setStatistics] = useState();
-    const [oneRepMaxes, setOneRepMaxes] = useState([]);
     const [offline, setOffline] = useState(false);
 
     const [exercises, setExercises] = useState([]);
@@ -50,33 +50,38 @@ export default function Statistics() {
 
     useEffect(() => {
         apiFetch("/statistics")
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setStatistics(data.data))
         .catch(() => setOffline(true));
     }, [workout, refresh]);
 
     useEffect(() => {
         apiFetch("/statistics/getExercises")
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setExercises(data.data))
         .catch(() => setOffline(true));
     }, [workout, refresh]);
 
     
-    useEffect(() => {
-        if(exercises) {
-            setOneRepMaxes([
-                {onerm: Math.round(exercises.find(e => e.id === 1)?.one_rep_max || 0), weight: exercises.find(e => e.id === 1)?.weight || 0, reps: exercises.find(e => e.id === 1)?.reps || 0},
-                {onerm: Math.round(exercises.find(e => e.id === 2)?.one_rep_max || 0), weight: exercises.find(e => e.id === 2)?.weight || 0, reps: exercises.find(e => e.id === 2)?.reps || 0}, 
-                {onerm: Math.round(exercises.find(e => e.id === 3)?.one_rep_max || 0), weight: exercises.find(e => e.id === 3)?.weight || 0, reps: exercises.find(e => e.id === 3)?.reps || 0}
-            ]);
-        }
-    }, [exercises])
+    const oneRepMaxes = [1, 2, 3].map(id => {
+        const exercise = exercises?.find(item => item.id === id);
+        return {
+            onerm: Math.round(exercise?.one_rep_max || 0),
+            weight: exercise?.weight || 0,
+            reps: exercise?.reps || 0
+        };
+    });
     
 
     return (
-        <ScrollView contentContainerStyle={MainStyle.content}>
-            {statistics && oneRepMaxes ? 
+        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+            {statistics ?
             <View>
                 <Text style={MainStyle.screenTitle}>Statistics</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Your training progress at a glance</Text>
@@ -92,7 +97,7 @@ export default function Statistics() {
                     </View>
                     <View style={[MainStyle.container, {width: "48%"}]}>
                         <Text style={MainStyle.lightText}>TIME WORKING OUT</Text>
-                        <Text style={MainStyle.strongText}>{statistics.totalDuration} minutes</Text>
+                        <Text style={MainStyle.strongText}>{Math.round(statistics.totalDuration / 60)} hours</Text>
                     </View>
                 </View>
                 <View style={[MainStyle.container, MainStyle.sectionContainer]}>
@@ -103,7 +108,7 @@ export default function Statistics() {
                 {oneRepMaxes.some(max => max.onerm > 0) ?
                     <View>
                         <View style={MainStyle.container}>
-                            <Text style={MainStyle.strongText}>Personal records</Text>
+                            <Text style={[MainStyle.strongText, MainStyle.spacingAfterSmall]}>Personal records</Text>
                             {["Squat", "Bench", "Deadlift"].map((lift, index) => (
                                 <View key={lift} style={MainStyle.inlineContainer}>
                                     <Text style={MainStyle.lightText}>{lift}</Text>

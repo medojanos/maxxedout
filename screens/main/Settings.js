@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, Pressable, TextInput, Linking } from "react-native";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState } from "react";
 import DropDownPicker from 'react-native-dropdown-picker';
-import Ionicons from "react-native-vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 // Misc
 import { Context } from "../../misc/Provider";
@@ -14,9 +14,10 @@ import useApiFetch from "../../misc/ApiFetch";
 import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle";
 import Divider from "../../components/Divider";
+import AlertBox from "../../components/AlertBox";
 
 export default function Settings() {
-    const {userData, Refresh, Logout, setUserData} = useContext(Context);
+    const {userData, Logout, setUserData} = useContext(Context);
 
     const [nicknameModal, setNicknameModal] = useState(false);
     const [newNickname, setNewNickname] = useState("");
@@ -29,12 +30,6 @@ export default function Settings() {
     const [picker, setPicker] = useState(false);
 
     const apiFetch = useApiFetch();
-
-    useEffect(() => {
-        if (!status) return;
-        const timeout = setTimeout(() => setStatus(""), 2000)
-        return () => clearTimeout(timeout);
-    }, [status])
 
     function evaluatePwdStrength(password){
         setStatus("");
@@ -57,9 +52,9 @@ export default function Settings() {
     }
 
     return (
-        <ScrollView contentContainerStyle={MainStyle.content}>
+        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
             <View>
-                <Text style={MainStyle.screenTitle}>Settings</Text>
+                <Text style={MainStyle.screenTitle}>Settings.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Manage your account and preferences</Text>
             </View>
             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
@@ -67,7 +62,7 @@ export default function Settings() {
                 <Ionicons name="person-circle" color={Var.red} size={Var.iconSizes.lg}></Ionicons>
             </View>
             <View style={[MainStyle.container, MainStyle.sectionContainer]}>
-                <View style={[MainStyle.inlineContainer, {marginBottom: 0}]}>
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Text style={MainStyle.lightText}>Nickname: </Text>
                     <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                         <Text style={[MainStyle.lightText, MainStyle.spacingEndSmall]}>{userData.nickname}</Text>
@@ -77,14 +72,14 @@ export default function Settings() {
                     </View>
                 </View>
                 <Divider/>
-                <View style={[MainStyle.inlineContainer, {marginBottom: 0}]}>
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Text style={MainStyle.lightText}>E-mail: </Text>
                     <Text style={MainStyle.lightText}>{userData.email}</Text>
                 </View>
             </View>
             <ModalOverlay visible={nicknameModal} onClose={() => setNicknameModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Edit nickname</Text>
-                {status ? <Text style={MainStyle.lightText}>{status}</Text> : null}
+                <AlertBox message={status} visible={!!status} />
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <TextInput
                         value={newNickname}
@@ -112,7 +107,6 @@ export default function Settings() {
                             if (!res.ok) throw new Error(data.error)
                             setUserData(prev => ({...prev, nickname: newNickname}));
                             setStatus(data.message);
-                            setTimeout(() => {setNicknameModal(false)}, 2000);
                         })
                         .catch(err => setStatus(err.message));
                     }}>
@@ -128,7 +122,7 @@ export default function Settings() {
                 <Ionicons name="contrast" color={Var.red} size={Var.iconSizes.lg}></Ionicons>
             </View>
             <View style={[MainStyle.container, MainStyle.sectionContainer, {zIndex: 1}]}>
-                <View style={[MainStyle.inlineContainer, {marginBottom: 0}]}>
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Text style={MainStyle.lightText}>Resting time:</Text>
                     <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, {justifyContent: "center"}]}>
                         <TextInput
@@ -138,7 +132,6 @@ export default function Settings() {
                             onChangeText={text => {
                                 if (text !== "" && !/^\d+$/.test(text) || Number(text) > 59) return;
                                 setUserData(prev => ({...prev, preferences: {...prev.preferences, restingTime: {...prev.preferences.restingTime, minutes: Number(text)}}}));
-                                Refresh()
                                 }}>
                         </TextInput>
                         <Text style={MainStyle.strongText}>:</Text>
@@ -149,13 +142,12 @@ export default function Settings() {
                             onChangeText={text => {
                                 if (text !== "" && !/^\d+$/.test(text) || Number(text) > 59) return;
                                 setUserData(prev => ({...prev, preferences: {...prev.preferences, restingTime: {...prev.preferences.restingTime, seconds: Number(text)}}}));
-                                Refresh()
                                 }}>
                         </TextInput>
                     </View>
                 </View>
                 <Divider/>
-                <View style={[MainStyle.inlineContainer, {marginBottom: 0}]}>
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Text style={MainStyle.lightText}>Bottom tab text: </Text>
                     <DropDownPicker
                         open={picker}
@@ -182,7 +174,7 @@ export default function Settings() {
                 <Pressable 
                     style={[MainStyle.secondaryButton, {borderColor: Var.red}]} 
                     onPress={() => Linking.openURL(Constants.expoConfig.extra.WEB_URL + "/delete-account")}>
-                    <View style={[MainStyle.inlineContainer, {justifyContent: "center", margin: 0}]}>
+                    <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, {justifyContent: "center"}]}>
                         <Text style={MainStyle.buttonText}>Delete account</Text>
                         <Ionicons name="link" color={Var.white} size={Var.iconSizes.sm}></Ionicons>
                     </View>
@@ -196,12 +188,12 @@ export default function Settings() {
                 <Ionicons name="information-circle" color={Var.red} size={Var.iconSizes.lg}></Ionicons>
             </View>
             <View style={MainStyle.container}>
-                <View style={[MainStyle.inlineContainer, {marginBottom: 0}]}>
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Text style={MainStyle.strongText}>Version</Text>
                     <Text style={MainStyle.lightText}>v{Constants.expoConfig.version}</Text>
                 </View>
                 <Divider></Divider>
-                <View style={[MainStyle.inlineContainer, {marginBottom: 0}]}>
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Text style={MainStyle.strongText}>Contact</Text>
                     <Text style={[MainStyle.lightText, MainStyle.link]} onPress={() => Linking.openURL("mailto:maxxedout@meadowhub.net")}>
                         maxxedout@meadowhub.net
@@ -210,7 +202,7 @@ export default function Settings() {
             </View>
             <ModalOverlay visible={passwordModal} onClose={() => setPasswordModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Edit password</Text>
-                {status ? <Text style={MainStyle.lightText}>{status}</Text> : null}
+                <AlertBox message={status} visible={!!status} />
                 <TextInput
                     secureTextEntry
                     placeholder="Enter current password..."
@@ -243,11 +235,10 @@ export default function Settings() {
                                 "currentPassword": currentPassword
                             })
                         })
-                        .then(res => {
-                            const data = res.json();
+                        .then(async res => {
+                            const data = await res.json();
                             if (!res.ok) throw new Error(data.error)
                             setStatus(data.message);
-                            setTimeout(() => {setPasswordModal(false)}, 2000);
                         })
                         .catch(err => setStatus(err.message));
                     }}>

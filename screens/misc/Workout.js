@@ -1,7 +1,7 @@
 // React
-import { View, ScrollView, Text, Pressable, TextInput, Modal } from "react-native";
-import { useContext, useEffect, useState } from "react";
-import Ionicons from "react-native-vector-icons/Ionicons";
+import { View, ScrollView, Text, Pressable, TextInput } from "react-native";
+import { useContext, useState } from "react";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import dayjs from "dayjs";
 
 // Misc
@@ -12,7 +12,6 @@ import SaveModal from "../../components/modals/SaveModal";
 import CancelModal from "../../components/modals/CancelModal";
 import ReArrange from "../../components/ReArrange";
 import AddExercise from "../../components/AddExercise";
-import Constants from 'expo-constants';
 import useApiFetch from "../../misc/ApiFetch";
 
 // Style
@@ -20,6 +19,7 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle"
 import KeyboardView from "../../components/KeyboardView";
 import ModalOverlay from "../../components/ModalOverlay";
+import AlertBox from "../../components/AlertBox";
 
 export default function Workout() {
     const { workout, setWorkout } = useContext(Context);
@@ -31,11 +31,6 @@ export default function Workout() {
     const [doneModal, setDoneModal] = useState(false);
     const [recentModal, setRecentModal] = useState(false);
     const [status, setStatus] = useState();
-
-    useEffect(() => {
-        if (!status) return;
-        setTimeout(() => setStatus(""), 3000);
-    }, [status]);
 
     if (!workout) return <Loader />
 
@@ -80,7 +75,10 @@ export default function Workout() {
     }
 
     function updateExerciseName(exerciseIndex, text) {
-        if (workout.plan.some(ex => ex.name === text)) return setStatus("Duplicate exercise name");
+        if (workout.plan.some((exercise, index) => index !== exerciseIndex && exercise.name === text)) {
+            setStatus("Duplicate exercise name");
+            return;
+        }
         setWorkout(prev => ({
             ...prev,
             plan: prev.plan.map((ex, exi) => {
@@ -123,7 +121,7 @@ export default function Workout() {
     return (
         <KeyboardView>
             <ScrollView contentContainerStyle={MainStyle.content}>
-                {status ? <Text style={MainStyle.lightText}>{status}</Text> : null}
+                <AlertBox message={status} visible={!!status} />
                 {workout.id ?
                     <Pressable
                         style={MainStyle.secondaryButton}
@@ -144,6 +142,7 @@ export default function Workout() {
                                         setRecentModal(true);
                                     }
                                 })
+                                .catch(() => setStatus("Could not load recent workout"))
                         }}>
                         <Text style={MainStyle.buttonText}>Import recent</Text>
                     </Pressable>
@@ -234,7 +233,7 @@ export default function Workout() {
                     ownIndex={workout.ownIndex}
                     Close={() => setSearchModal(false)}
                 />
-                <Pressable style={[MainStyle.button, MainStyle.spacingVerticalSmall]} onPress={() => setSearchModal(true)}>
+                <Pressable style={MainStyle.button} onPress={() => setSearchModal(true)}>
                     <Text style={MainStyle.buttonText}>Add exercise</Text>
                 </Pressable>
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>

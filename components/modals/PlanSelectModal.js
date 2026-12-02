@@ -1,12 +1,11 @@
 // React
-import { View, Text, Pressable, StyleSheet} from "react-native";
+import { View, Text, Pressable} from "react-native";
 import { useContext, useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import dayjs from "dayjs";
 
 // Misc
 import { Context } from "../../misc/Provider";
-import Constants from 'expo-constants';
 import ModalOverlay from "../ModalOverlay";
 import AlertBox from "../AlertBox";
 import useApiFetch from "../../misc/ApiFetch";
@@ -16,13 +15,7 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle"
 
 
-const WorkoutModalStyle = StyleSheet.create({
-    listItem : {
-        borderColor: Var.red
-    }
-})
-
-export default function WorkoutModal({Close, visible, isOffline}) {
+export default function PlanSelectModal({Close, visible, isOffline}) {
     const [plans, setPlans] = useState();
     const [offline, setOffline] = useState(false);
 
@@ -33,7 +26,10 @@ export default function WorkoutModal({Close, visible, isOffline}) {
     
     useEffect(() => {
         apiFetch("/plans")
-        .then(res => res.json())
+        .then(async res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
         .then(data => setPlans(data.data))
         .catch(() => {
             setOffline(true);
@@ -43,7 +39,7 @@ export default function WorkoutModal({Close, visible, isOffline}) {
 
     return (
         <ModalOverlay visible={visible} onClose={Close}>
-            <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Select a workout</Text>
+            <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Select a plan</Text>
             {
                 plans ? plans.length != 0 ? 
                 plans.map(plan => (
@@ -52,24 +48,31 @@ export default function WorkoutModal({Close, visible, isOffline}) {
                         style={[MainStyle.secondaryButton, MainStyle.spacingAfterSmall]}
                         onPress={() => {
                             apiFetch("/plans/" + plan.id)
-                            .then(res => res.json())
+                            .then(async res => {
+                                if (!res.ok) throw new Error();
+                                return res.json();
+                            })
                             .then(data => {
                                 setWorkout({id: plan.id, name: plan.name, started_at: dayjs().format("YYYY-MM-DD HH:mm:ss"), ownIndex : 0, plan: Array.from(data.data, exercise => ({id: exercise.id, name: exercise.name, type: exercise.type, sets: Array.from({length: exercise.sets}, () => ({"weight": "", "rep": ""}))}))});
-                            });
-                            Close();
-                            navigation.navigate("Workout");
+                                Close();
+                                navigation.navigate("Workout");
+                            })
+                            .catch(() => {
+                                setOffline(true);
+                                isOffline(true);
+                            })
                     }}>
                         <Text style={MainStyle.buttonText}>{plan.name}</Text>
                     </Pressable>)) 
                 :
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                    <Text style={[MainStyle.lightText, {fontWeight: "bold"}]}>No workout plan?</Text>
-                    <Pressable style={[MainStyle.button]} onPress={() => {navigation.navigate("CreateWorkout"); Close();}}>
-                        <Text style={MainStyle.buttonText}>Create one</Text>
+                    <Text style={[MainStyle.lightText, {fontWeight: "bold"}]}>No plans yet</Text>
+                    <Pressable style={[MainStyle.button]} onPress={() => {navigation.navigate("CreatePlan"); Close();}}>
+                        <Text style={MainStyle.buttonText}>Create a plan</Text>
                     </Pressable> 
                 </View>
                 : 
-                <AlertBox message="Could not load workout plans" visible={offline}></AlertBox>
+                <AlertBox message="Could not load plans" visible={offline}></AlertBox>
             }
             {
                 plans ?
@@ -80,7 +83,7 @@ export default function WorkoutModal({Close, visible, isOffline}) {
                         Close();
                         navigation.navigate("Workout");
                     }}>
-                    <Text style={MainStyle.buttonText}>Start a blank</Text>
+                    <Text style={MainStyle.buttonText}>Start a blank workout</Text>
                 </Pressable> : null
             }
             <Pressable style={MainStyle.button} onPress={Close}><Text style={MainStyle.buttonText}>Close</Text></Pressable>

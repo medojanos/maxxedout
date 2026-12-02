@@ -101,5 +101,5 @@ export default function RandomQuote() {
         "Consistency compounds into results.",
         "The only way out is through."
     ];
-    return quotes[RandomNumber(quotes.length - 1)];
+    return quotes[RandomNumber(quotes.length)];
 }
