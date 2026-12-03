@@ -26,7 +26,7 @@ export default function SaveModal( { saveModal, setSaveModal, setWorkout, body, 
                 })
                 .then(async res => {
                     if (res.ok) {
-                        navigation.navigate("Home");
+                        navigation.popToTop();
                         setWorkout(null);
                     } 
                     else {

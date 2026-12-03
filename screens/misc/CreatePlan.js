@@ -162,7 +162,7 @@ export default function CreatePlan() {
                                 if (res.ok) {
                                     Refresh();
                                     setPlanDraft({name : "", ownIndex : 0, exercises : []});
-                                    navigation.navigate("Home");
+                                    navigation.popToTop();
                                 } else {
                                     const data = await res.json();
                                     setStatus(data.error);
@@ -173,7 +173,7 @@ export default function CreatePlan() {
                         <Text style={MainStyle.buttonText}>Save</Text>
                     </Pressable>
                     <Pressable
-                        onPress={() => {setPlanDraft({name : "", ownIndex : 0, exercises : []}); navigation.navigate("Home")}}
+                        onPress={() => {setPlanDraft({name : "", ownIndex : 0, exercises : []}); navigation.popToTop()}}
                         style={[MainStyle.secondaryButton, MainStyle.buttonBlock]}>
                         <Text style={MainStyle.buttonText}>Cancel</Text>
                     </Pressable>

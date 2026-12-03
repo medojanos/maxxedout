@@ -80,6 +80,11 @@ export default StyleSheet.create({
         overflow: "hidden",
         marginVertical: Var.spacing.sm / 2
     },
+    mainHeaderTitle: {
+        color: Var.white,
+        fontSize: 21,
+        fontWeight: "700"
+    },
     calendar: {
         backgroundColor: Var.darkGray,
         borderRadius: Var.borderRadius,
