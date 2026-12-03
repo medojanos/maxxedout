@@ -51,12 +51,12 @@ cd maxxedout
 </code></pre>
 
 <h4>2. Install Dependencies</h4>
-<pre><code>cd app
+<pre><code>
 npm install
 </code></pre>
 
 <h4>3. Start the App</h4>
-<pre><code>cd app
+<pre><code>
 npm run dev
 </code></pre>
 
