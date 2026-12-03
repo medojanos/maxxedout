@@ -18,7 +18,7 @@ export default function CancelModal({ cancelModal, setCancelModal, setWorkout })
                 <Text style={MainStyle.buttonText}>No</Text>
             </Pressable>
             <Pressable style={MainStyle.button} onPress={() => {
-                navigation.navigate("Home");
+                navigation.popToTop();
                 setCancelModal(false);
                 setWorkout(null);
             }}>

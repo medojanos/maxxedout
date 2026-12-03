@@ -1,9 +1,11 @@
 // React
 import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
-import { createBottomTabNavigator} from "@react-navigation/bottom-tabs";
+import { BottomTabBar } from "@react-navigation/bottom-tabs";
+import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useContext } from "react";
 import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Main Screens
 import Statistics from "./screens/main/Statistics";
@@ -23,7 +25,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Var from "./style/Variables";
 import MainStyle from "./style/MainStyle";
 
-const Tab = createBottomTabNavigator();
+const Tab = createMaterialTopTabNavigator();
 const Stack = createNativeStackNavigator();
 const navigationTheme = {
   ...DefaultTheme,
@@ -33,25 +35,18 @@ const navigationTheme = {
     card: Var.black
   }
 };
-
 function Home() {
   const {userData} = useContext(Context);
+  const insets = useSafeAreaInsets();
   const showTabLabels = userData.preferences?.bottomTabText === "Show";
   return (
     <Tab.Navigator
         initialRouteName="Tracker"
+        tabBarPosition="bottom"
+        tabBar={(props) => <BottomTabBar {...props} insets={insets} />}
         screenOptions={({ route }) => ({
-          headerTitle: "MaxxedOut",
-          headerStatusBarHeight: Platform.OS === "android" ? 20 : 0,
-          headerStyle: { backgroundColor: Var.black },
-          headerShadowVisible: false,
-          headerTitleStyle: {
-            color: Var.white,
-            fontSize: 21,
-            fontWeight: "700",
-            letterSpacing: -0.3
-          },
-
+          lazy: true,
+          swipeEnabled: true,
           tabBarStyle: showTabLabels
             ? MainStyle.tabBar
             : [MainStyle.tabBar, MainStyle.tabBarIconOnly],
@@ -89,15 +84,18 @@ export default function Main() {
   return (
     <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator
-        screenOptions={() => ({
-          headerStyle : {backgroundColor: Var.darkGray},
+        screenOptions={{
           headerShadowVisible: false,
-          headerBackButtonDisplayMode : "generic",
+          headerBackButtonDisplayMode: "generic",
           headerTintColor: Var.white
-        })}>
-        <Stack.Screen name="Home" component={Home} options={{header: () => null}}/>
-        <Stack.Screen name="CreatePlan" component={CreatePlan} options={{headerTitle: "Create Plan", headerBackButtonDisplayMode: "minimal", headerTitleStyle: MainStyle.strongText}}/>
-        <Stack.Screen name="Workout" component={Workout} options={{headerBackButtonDisplayMode: "minimal", headerTitle: workout?.name, headerTitleStyle: MainStyle.screenTitle}}/>
+        }}>
+        <Stack.Screen name="Home" component={Home} options={{
+          headerTitle: "MaxxedOut",
+          headerStatusBarHeight: Platform.OS === "android" ? 20 : 0,
+          headerTitleStyle: MainStyle.mainHeaderTitle
+        }}/>
+        <Stack.Screen name="CreatePlan" component={CreatePlan} options={{headerTitle: "Create Plan.", headerBackButtonDisplayMode: "minimal", headerTitleStyle: MainStyle.mainHeaderTitle}}/>
+        <Stack.Screen name="Workout" component={Workout} options={{headerTitle: workout?.name, headerBackButtonDisplayMode: "minimal", headerTitleStyle: MainStyle.mainHeaderTitle}}/>
       </Stack.Navigator>
     </NavigationContainer>
   )
