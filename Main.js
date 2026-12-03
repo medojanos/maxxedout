@@ -19,7 +19,7 @@ import CreatePlan from "./screens/misc/CreatePlan"
 import { Context } from "./misc/Provider";
 
 // Style
-import Ionicons from "@react-native-vector-icons/ionicons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Var from "./style/Variables";
 import MainStyle from "./style/MainStyle";
 

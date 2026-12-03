@@ -1,7 +1,7 @@
 // React
 import { View, ScrollView, Text, Pressable, TextInput } from "react-native";
 import { useContext, useState } from "react";
-import Ionicons from "@react-native-vector-icons/ionicons";
+import { Ionicons } from "@expo/vector-icons";
 import dayjs from "dayjs";
 
 // Misc
