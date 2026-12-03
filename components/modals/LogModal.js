@@ -39,7 +39,7 @@ export default function LogModal({visible, Close, workouts, status}) {
                                 <Ionicons name="trash" size={Var.iconSizes.sm} color={Var.red}/>
                             </Pressable>
                         </View>
-                        <Text style={MainStyle.strongText}>{workout.ended_at} - {displayTime(workout.duration, "h m s")}</Text>
+                        <Text style={MainStyle.lightText}>{workout.ended_at} - {displayTime(workout.duration, "h m s")}</Text>
                         {workout.exercises.map((exercise, exerciseIndex) => (
                             <View key={exerciseIndex} style={MainStyle.container}>
                                 <Text style={MainStyle.containerTitle}>{exercise.name}</Text>
