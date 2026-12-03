@@ -94,7 +94,7 @@ export default function PlanModal({ Close, visible, id, name }) {
             <Pressable 
                 style={MainStyle.button} 
                 onPress={() => setSearchModal(true)}>
-                    <Text style={MainStyle.buttonText}>Add exercise</Text>
+                    <Text style={MainStyle.buttonText}>Add exorcism</Text>
             </Pressable>
             <ScrollView>
                 {plan?.exercises.map((exercise, index) => (

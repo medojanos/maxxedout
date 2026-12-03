@@ -9,6 +9,7 @@ import PlanModal from "../../components/modals/PlanModal";
 import PlanInfoModal from "../../components/modals/PlanInfoModal";
 import { Context } from "../../misc/Provider";
 import useApiFetch from "../../misc/ApiFetch";
+import displayTime from "../../misc/DisplayTime";
 
 //Style
 import * as Var from "../../style/Variables"
@@ -23,8 +24,9 @@ export default function Plans() {
     const [planName, setPlanName] = useState();
 
     const [alert, setAlert] = useState(false);
+    const [estimatedTime, setEstimatedTime] = useState(0);
 
-    const { refresh } = useContext(Context);
+    const { refresh, userData } = useContext(Context);
     
     const apiFetch = useApiFetch();
     const navigation = useNavigation();
@@ -39,6 +41,10 @@ export default function Plans() {
         .catch(() => setAlert(true))
     }, [refresh])
 
+    function calculateEstimatedTime(exercise, set) {
+        return (set - 1) * userData.preferences?.restingTime.minutes * 60 || 300 + ((exercise - 1) * 120);
+    }
+
     return (
         <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
             <Text style={MainStyle.screenTitle}>Plans.</Text>
@@ -51,7 +57,7 @@ export default function Plans() {
                 plans.map(plan => (
                     <View key={plan.id} style={MainStyle.container}>
                         <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                            <Text style={MainStyle.containerTitle}>{plan.name}</Text>
+                            <Text style={MainStyle.containerTitle}>{plan.name} {plan.set_count !== "0" ? displayTime(calculateEstimatedTime(plan.exercise_count, plan.set_count)) : ""}</Text>
                             <Pressable onPress={() => {
                                 setPlanId(plan.id);
                                 setPlanName(plan.name);
