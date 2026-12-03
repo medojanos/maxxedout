@@ -37,10 +37,6 @@ export default function PlanInfoModal({ Close, visible, id, name }) {
         : 0;
     }
 
-    useEffect(() => {
-        console.log("planInfo", planInfo);
-    }, [planInfo])
-
     return (
         <ModalOverlay visible={visible} onClose={Close}>
             <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>{name} details</Text>

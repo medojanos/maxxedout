@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {View, Text, Pressable} from "react-native";
 import MainStyle from "../style/MainStyle";
-import Ionicons from "@react-native-vector-icons/ionicons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Var from "../style/Variables"
 
 export default function AlertBox({message, heading, visible = true, onClose = () => {}, closable = true}) {

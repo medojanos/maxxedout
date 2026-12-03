@@ -1,6 +1,6 @@
 // React
 import { View, Text, Pressable, TextInput, ScrollView} from "react-native";
-import Ionicons from "@react-native-vector-icons/ionicons";
+import { Ionicons } from "@expo/vector-icons";
 import { useState, useEffect, useContext } from "react";
 
 // Misc

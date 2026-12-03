@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, Pressable, TextInput, Linking } from "react-native";
 import { useContext, useState } from "react";
 import DropDownPicker from 'react-native-dropdown-picker';
-import Ionicons from "@react-native-vector-icons/ionicons";
+import { Ionicons } from "@expo/vector-icons";
 
 // Misc
 import { Context } from "../../misc/Provider";

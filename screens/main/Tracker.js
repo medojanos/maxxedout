@@ -2,7 +2,7 @@
 import { View, Text, ScrollView, Pressable, Platform, TextInput } from "react-native";
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
-import Ionicons from "@react-native-vector-icons/ionicons";
+import { Ionicons } from "@expo/vector-icons";
 import dayjs from "dayjs";
 import * as Notifications from "expo-notifications";
 
