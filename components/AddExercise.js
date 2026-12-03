@@ -2,28 +2,21 @@
 import { View, Text, ScrollView, Pressable, TextInput } from "react-native";
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useState, useEffect } from "react";
+import * as Var from "../style/Variables";
 
 // Misc
 import ModalOverlay from "./ModalOverlay";
 import AlertBox from "./AlertBox";
 import useApiFetch from "../misc/ApiFetch";
+import AddExerciseModal from "./modals/AddExerciseModal";
 
 // Style
-import * as Var from "../style/Variables"
 import MainStyle from "../style/MainStyle"
-import { StyleSheet } from "react-native";
-const AddExerciseStyle = StyleSheet.create({
-    listItems : {
-        backgroundColor: Var.surface,
-        padding: Var.spacing.md,
-        fontSize: 15,
-        color: Var.white,
-    }
-})
 
 export default function AddExercise({visible, addExercise, ownIndex, Close}) {
     const [exercises, setExercises] = useState([]);
     const [musclegroups, setMuscleGroups] = useState([]);
+    const [selectedExercise, setSelectedExercise] = useState(null);
 
     const [offline, setOffline] = useState(false);
 
@@ -34,6 +27,15 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
     const [typePicker, setTypePicker] = useState(false);
 
     const apiFetch = useApiFetch();
+
+    function closeExerciseConfirmation() {
+        setSelectedExercise(null);
+    }
+
+    function closeSearch() {
+        closeExerciseConfirmation();
+        Close();
+    }
 
     useEffect(() => {
         apiFetch("/exercises")
@@ -62,7 +64,7 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
             .includes(musclegroup));
 
     return (
-        <ModalOverlay visible={visible} onClose={Close}>
+        <ModalOverlay visible={visible} onClose={closeSearch}>
             <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Search for exercises</Text>
             <TextInput 
                 style={MainStyle.input}
@@ -111,11 +113,18 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
                 {filteredExercises.map((exercise) => (
                     <Pressable
                         key={exercise.id}
-                        onPress={() => addExercise(exercise.id, exercise.name, exercise.type, exercise.muscle_groups)}>
-                        <Text style={AddExerciseStyle.listItems}>{exercise.name}</Text>
+                        style={MainStyle.exerciseListItem}
+                        onPress={() => setSelectedExercise(exercise)}>
+                        <Text style={MainStyle.exerciseListItemText}>{exercise.name}</Text>
                     </Pressable>                                  
                 ))}
             </ScrollView>
+            <AddExerciseModal
+                visible={!!selectedExercise}
+                exercise={selectedExercise}
+                addExercise={addExercise}
+                Close={closeExerciseConfirmation}>
+            </AddExerciseModal>
             <Pressable 
                 onPress={() => {
                     addExercise("own" + (ownIndex + 1), "Own exercise " + (ownIndex + 1));
@@ -125,7 +134,7 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
             </Pressable>
             <Pressable
                 style={MainStyle.button}
-                onPress={() => Close()}>
+                onPress={closeSearch}>
                 <Text style={MainStyle.buttonText}>Close</Text>
             </Pressable>
         </ModalOverlay>

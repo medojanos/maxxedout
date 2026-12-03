@@ -9,7 +9,7 @@ export default StyleSheet.create({
         flexGrow: 1
     },
     tabContent: {
-        paddingBottom: 110
+        paddingBottom: 90
     },
     container : {
         padding: Var.spacing.lg,
@@ -33,6 +33,27 @@ export default StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
         marginBottom: Var.spacing.sm
+    },
+    exerciseListItem: {
+        backgroundColor: Var.surface,
+        paddingHorizontal: Var.spacing.md,
+        paddingVertical: Var.spacing.lg,
+        borderBottomWidth: 1,
+        borderBottomColor: Var.border
+    },
+    exerciseListItemText: {
+        fontSize: 15,
+        color: Var.white
+    },
+    alertRow: {
+        flexDirection: "row",
+        alignItems: "center"
+    },
+    alertHeadingRow: {
+        marginBottom: Var.spacing.sm
+    },
+    alertText: {
+        flex: 1
     },
     tabBar: {
         position: "absolute",
@@ -142,6 +163,11 @@ export default StyleSheet.create({
         textAlign: "center",
         color: Var.muted,
         fontSize: Var.fontSize
+    },
+    forgotPasswordLink: {
+        textAlign: "center",
+        textDecorationLine: "underline",
+        fontSize: 15
     },
 
     link : {

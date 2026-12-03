@@ -1,5 +1,5 @@
 // React
-import { View, Text, TextInput, Pressable, StyleSheet, Linking } from "react-native";
+import { View, Text, TextInput, Pressable, Linking } from "react-native";
 import { useContext, useState } from "react";
 
 // Misc
@@ -9,14 +9,6 @@ import Constants from 'expo-constants';
 // Style
 import MainStyle from "../../style/MainStyle";
 import AlertBox from "../../components/AlertBox";
-const LoginStyle = StyleSheet.create({
-    forgotPassword: {
-        textAlign: "center",
-        textDecorationLine: "underline",
-        fontSize: 15
-    }
-
-})
 
 export default function Login() {
     const [email, setEmail] = useState("");
@@ -87,7 +79,7 @@ export default function Login() {
                 </Pressable>
                 <Pressable
                     onPress={() => {Linking.openURL(Constants.expoConfig.extra.WEB_URL + "/password-recovery")}}>
-                    <Text style={[MainStyle.strongText, LoginStyle.forgotPassword]}>Forgot password?</Text>
+                    <Text style={[MainStyle.strongText, MainStyle.forgotPasswordLink]}>Forgot password?</Text>
                 </Pressable>
                 <View style={MainStyle.bottomSection}>
                     <View style={[MainStyle.inlineContainer, MainStyle.autoMargin]}>

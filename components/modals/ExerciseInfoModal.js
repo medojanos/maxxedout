@@ -8,6 +8,7 @@ import useApiFetch from "../../misc/ApiFetch";
 import AlertBox from "../AlertBox";
 
 // Style
+import * as Var from "../../style/Variables";
 import MainStyle from "../../style/MainStyle"
 
 export default function ExerciseInfoModal({id, name, maxWidth}) {
@@ -27,6 +28,8 @@ export default function ExerciseInfoModal({id, name, maxWidth}) {
         .catch(() => setError(true))
     }, [id]);
 
+    const hasSecondaryMuscleGroups = exerciseInfos?.muscle_groups?.Secondary?.length > 0;
+
     return (
         <>
             <Pressable 
@@ -39,25 +42,38 @@ export default function ExerciseInfoModal({id, name, maxWidth}) {
                 <AlertBox message="Could not load exercise details" visible={error} />
                 {exerciseInfos ? (
                     <View>
-                        <Text style={MainStyle.lightText}>Type: {exerciseInfos.type}</Text>
-                        {Object.entries(exerciseInfos.muscle_groups).length !== 0 ? 
-                            <>
-                                <Text style={[MainStyle.containerTitle, MainStyle.spacingVerticalSmall, {textAlign: "center"}]}>
-                                    Muscle groups
-                                </Text>
-                                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                                    {Object.entries(exerciseInfos.muscle_groups).map(
-                                        ([role, muscleGroups]) => (
-                                            <View key={role}>
-                                                <Text style={MainStyle.strongText}>{role}: </Text>
-                                                {muscleGroups.map(mg => (
-                                                    <Text style={MainStyle.lightText} key={mg}>{mg}</Text>
-                                                ))}
-                                            </View>
-                                        )
-                                    )}
-                                </View> 
-                            </> : null}
+                        <Text style={[MainStyle.lightText, {marginBottom: Var.spacing.md}]}>
+                            Type: {exerciseInfos.type}
+                        </Text>
+                        {exerciseInfos.muscle_groups?.Primary?.length > 0 ||
+                        exerciseInfos.muscle_groups?.Secondary?.length > 0 ? (
+                            <View style={MainStyle.spacingVerticalSmall}>
+                                <View style={MainStyle.inlineContainer}>
+                                    <Text style={[MainStyle.containerTitle, {flex: 1, textAlign: "center"}]}>
+                                        Primary
+                                    </Text>
+                                    {hasSecondaryMuscleGroups ? (
+                                        <Text style={[MainStyle.containerTitle, {flex: 1, textAlign: "center"}]}>
+                                            Secondary
+                                        </Text>
+                                    ) : null}
+                                </View>
+                                <View style={[MainStyle.inlineContainer, {alignItems: "flex-start"}]}>
+                                    <View style={[MainStyle.container, {padding: Var.spacing.md, width: hasSecondaryMuscleGroups ? "48%" : "100%"}]}>
+                                        {(exerciseInfos.muscle_groups.Primary || []).map(group => (
+                                            <Text style={MainStyle.lightText} key={group}>{group}</Text>
+                                        ))}
+                                    </View>
+                                    {hasSecondaryMuscleGroups ? (
+                                        <View style={[MainStyle.container, {padding: Var.spacing.md, width: "48%"}]}>
+                                            {exerciseInfos.muscle_groups.Secondary.map(group => (
+                                                <Text style={MainStyle.lightText} key={group}>{group}</Text>
+                                            ))}
+                                        </View>
+                                    ) : null}
+                                </View>
+                            </View>
+                        ) : null}
                     </View>
                 ) : null}
                 <Pressable style={MainStyle.button} onPress={() => setVisible(false)}>
