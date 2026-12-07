@@ -20,6 +20,7 @@ import MainStyle from "../../style/MainStyle"
 export default function CreatePlan() {
     const [searchModal, setSearchModal] = useState(false);
     const [status, setStatus] = useState("");
+    const [loadingSave, setLoadingSave] = useState(false);
 
     const navigation = useNavigation();
     const apiFetch = useApiFetch();
@@ -145,7 +146,10 @@ export default function CreatePlan() {
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Pressable
                         style={[MainStyle.button, MainStyle.buttonBlock]}
+                        disabled={loadingSave}
                         onPress={() => {
+                            setLoadingSave(true);
+                            setStatus("");
                             apiFetch("/plans", {
                                 method: "POST",
                                 body: JSON.stringify({
@@ -168,9 +172,9 @@ export default function CreatePlan() {
                                     setStatus(data.error);
                                 }
                             })
-                            .catch(() => setStatus("Network error"))
+                            .catch(() => setStatus("Network error")).finally(() => setLoadingSave(false));
                             }}>
-                        <Text style={MainStyle.buttonText}>Save</Text>
+                        <Text style={MainStyle.buttonText}>{loadingSave ? "Loading..." : "Save"}</Text>
                     </Pressable>
                     <Pressable
                         onPress={() => {setPlanDraft({name : "", ownIndex : 0, exercises : []}); navigation.popToTop()}}

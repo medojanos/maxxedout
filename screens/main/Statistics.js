@@ -48,31 +48,32 @@ export default function Statistics() {
 
     const apiFetch = useApiFetch();
 
-    const { workout, refresh} = useContext(Context);
+    const { refresh } = useContext(Context);
 
     useEffect(() => {
         setLoadingStatistics(true);
+        setStatistics();
+        setOffline(false);
         apiFetch("/statistics")
         .then(async res => {
             if (!res.ok) throw new Error();
             return res.json();
         })
         .then(data => setStatistics(data.data))
-        .catch(() => setOffline(true))
-        .finally(() => setLoadingStatistics(false));
-    }, [workout, refresh]);
+        .catch(() => setOffline(true)).finally(() => setLoadingStatistics(false));
+    }, [refresh]);
 
     useEffect(() => {
         setLoadingExercises(true);
+        setExercises([]);
         apiFetch("/statistics/getExercises")
         .then(async res => {
             if (!res.ok) throw new Error();
             return res.json();
         })
         .then(data => setExercises(data.data))
-        .catch(() => setOffline(true))
-        .finally(() => setLoadingExercises(false));
-    }, [workout, refresh]);
+        .catch(() => setOffline(true)).finally(() => setLoadingExercises(false));
+    }, [refresh]);
 
     
     const oneRepMaxes = [1, 2, 3].map(id => {

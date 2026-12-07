@@ -42,12 +42,7 @@ export default function AddExerciseModal({visible, exercise, addExercise, Close,
                 setLoading(false);
             }
         })
-        .catch(() => {
-            if (active) {
-                setError(true);
-                setLoading(false);
-            }
-        });
+        .catch(() => { if (active) { setError(true); setLoading(false); } });
 
         return () => {
             active = false;
@@ -73,7 +68,7 @@ export default function AddExerciseModal({visible, exercise, addExercise, Close,
                     message="Could not load exercise details"
                     visible={error}
                 />
-                {exerciseInfos ? (
+                {!loading && exerciseInfos ? (
                     <View>
                         <Text style={[MainStyle.lightText, {marginBottom: Var.spacing.md}]}>
                             Type: {exerciseInfos.type}
@@ -114,7 +109,7 @@ export default function AddExerciseModal({visible, exercise, addExercise, Close,
                     </View>
                 ) : null}
             </ModalContent>
-            <Pressable style={MainStyle.button} onPress={confirmAddExercise}>
+            <Pressable style={MainStyle.button} disabled={loading} onPress={confirmAddExercise}>
                 <Text style={MainStyle.buttonText}>Add exercise</Text>
             </Pressable>
             <Pressable

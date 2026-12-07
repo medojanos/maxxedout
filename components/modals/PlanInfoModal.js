@@ -23,6 +23,7 @@ export default function PlanInfoModal({ Close, visible, id, name }) {
     
     useEffect(() => {
         if (!id) return;
+        let active = true;
         setPlanInfo();
         setStatus("");
         setLoading(true);
@@ -31,15 +32,20 @@ export default function PlanInfoModal({ Close, visible, id, name }) {
             if (!res.ok) throw new Error();
             return res.json();
         })
-        .then(data => setPlanInfo(data.data))
-        .catch(() => setStatus("Network error"))
-        .finally(() => setLoading(false));
+        .then(data => { if (active) setPlanInfo(data.data); })
+        .catch(() => { if (active) setStatus("Network error"); })
+        .finally(() => { if (active) setLoading(false); });
+
+        return () => {
+            active = false;
+        };
     }, [id, refresh])
 
     function calculateEstimatedTime(exercise, set) {
-        return set > 0 ?
-        (set - 1) * userData.preferences?.restingTime.minutes * 60 || 300 + ((exercise - 1) * 120)
-        : 0;
+        if (set <= 0) return 0;
+
+        const restMinutes = userData.preferences?.restingTime.minutes ?? 5;
+        return (set - 1) * restMinutes * 60 + 300 + ((exercise - 1) * 120);
     }
 
     return (

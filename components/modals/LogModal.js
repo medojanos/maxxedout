@@ -19,6 +19,7 @@ export default function LogModal({visible, Close, workouts, status, loading}) {
     const [deleteModal, setDeleteModal] = useState(false);
     const [workoutToDelete, setWorkoutToDelete] = useState(null);
     const [deleteError, setDeleteError] = useState("");
+    const [loadingDelete, setLoadingDelete] = useState(false);
     const { Refresh } = useContext(Context);
     const apiFetch = useApiFetch();
 
@@ -69,22 +70,26 @@ export default function LogModal({visible, Close, workouts, status, loading}) {
                 </Pressable>
                 <Pressable
                     style={MainStyle.button}
+                    disabled={loadingDelete}
                     onPress={() => {
+                        setLoadingDelete(true);
+                        setDeleteError("");
                         apiFetch("/workouts/" + workoutToDelete, {
                             method: "DELETE"
                         })
                         .then(async res => {
                             if (!res.ok) {
                                 const data = await res.json();
-                                throw new Error(data.error || "Could not delete workout");
+                                throw new Error(data.error);
                             }
                             Refresh();
                             setDeleteModal(false);
                             Close();
                         })
-                        .catch(error => setDeleteError(error.message || "Network error"))
+                        .catch(error => setDeleteError(error.message))
+                        .finally(() => setLoadingDelete(false));
                     }}>
-                    <Text style={MainStyle.buttonText}>Yes</Text>
+                    <Text style={MainStyle.buttonText}>{loadingDelete ? "Loading..." : "Yes"}</Text>
                 </Pressable>
             </ModalOverlay>
             <Pressable

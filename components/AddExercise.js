@@ -39,6 +39,10 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
     }
 
     useEffect(() => {
+        setLoading(true);
+        setOffline(false);
+        setExercises([]);
+        setMuscleGroups([]);
         Promise.all([
             apiFetch("/exercises").then(async res => {
                 if (!res.ok) throw new Error();
@@ -113,7 +117,7 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
             <ModalContent 
                 style={{maxHeight: 240}}>
                 {loading ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
-                {filteredExercises.map((exercise) => (
+                {!loading && filteredExercises.map((exercise) => (
                     <Pressable
                         key={exercise.id}
                         style={MainStyle.exerciseListItem}

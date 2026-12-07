@@ -32,6 +32,8 @@ export default function Plans() {
 
     useEffect(() => {
         setLoading(true);
+        setPlans();
+        setAlert(false);
         apiFetch("/plans")
         .then(async res => {
             if (!res.ok) throw new Error();

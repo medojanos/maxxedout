@@ -1,5 +1,6 @@
 // React
 import { Text, Pressable } from "react-native";
+import { useContext, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 
 // Misc
@@ -8,10 +9,13 @@ import useApiFetch from "../../misc/ApiFetch";
 
 // Style
 import MainStyle from "../../style/MainStyle";
+import { Context } from "../../misc/Provider";
 
 export default function SaveModal( { saveModal, setSaveModal, setWorkout, body, setStatus }) {
     const navigation = useNavigation();
     const apiFetch = useApiFetch();
+    const { Refresh } = useContext(Context);
+    const [loadingSave, setLoadingSave] = useState(false);
 
     return (
         <ModalOverlay visible={saveModal} onClose={() => setSaveModal(false)}>
@@ -19,13 +23,15 @@ export default function SaveModal( { saveModal, setSaveModal, setWorkout, body, 
             <Pressable style={MainStyle.secondaryButton} onPress={() => setSaveModal(false)}>
                 <Text style={MainStyle.buttonText}>No</Text>
             </Pressable>
-            <Pressable style={MainStyle.button} onPress={() => { 
+            <Pressable style={MainStyle.button} disabled={loadingSave} onPress={() => { 
+                setLoadingSave(true);
                 apiFetch("/workouts", {
                     method: "POST",
                     body: JSON.stringify(body)
                 })
                 .then(async res => {
                     if (res.ok) {
+                        Refresh();
                         navigation.popToTop();
                         setWorkout(null);
                     } 
@@ -35,12 +41,10 @@ export default function SaveModal( { saveModal, setSaveModal, setWorkout, body, 
                     }
                     setSaveModal(false);
                 })
-                .catch(() => {
-                    setStatus("Network error");
-                    setSaveModal(false);
-                });
+                .catch(() => { setStatus("Network error"); setSaveModal(false); })
+                .finally(() => setLoadingSave(false));
             }}>
-                <Text style={MainStyle.buttonText}>Yes</Text>
+                <Text style={MainStyle.buttonText}>{loadingSave ? "Loading..." : "Yes"}</Text>
             </Pressable>
         </ModalOverlay>
     )

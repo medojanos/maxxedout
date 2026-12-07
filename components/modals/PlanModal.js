@@ -23,6 +23,8 @@ export default function PlanModal({ Close, visible, id, name }) {
     const [searchModal, setSearchModal] = useState(false);
     const [status, setStatus] = useState("");
     const [loadingPlan, setLoadingPlan] = useState(true);
+    const [loadingDelete, setLoadingDelete] = useState(false);
+    const [loadingSave, setLoadingSave] = useState(false);
 
     const apiFetch = useApiFetch();
 
@@ -34,6 +36,7 @@ export default function PlanModal({ Close, visible, id, name }) {
             return;
         }
 
+        let active = true;
         setLoadingPlan(true);
         setStatus("");
         apiFetch("/plans/" + id)
@@ -41,9 +44,15 @@ export default function PlanModal({ Close, visible, id, name }) {
             if (!res.ok) throw new Error();
             return res.json();
         })
-        .then(data => setPlan({ id: id, name: name, ownIndex: 0, exercises: Array.from(data.data, ex => ({id: ex.id, name: ex.name, sets: ex.sets == 0 ? "" : ex.sets.toString()})) }))
-        .catch(() => setStatus("Network error"))
-        .finally(() => setLoadingPlan(false));
+        .then(data => {
+            if (active) setPlan({ id: id, name: name, ownIndex: 0, exercises: Array.from(data.data, ex => ({id: ex.id, name: ex.name, sets: ex.sets == 0 ? "" : ex.sets.toString()})) });
+        })
+        .catch(() => { if (active) setStatus("Network error"); })
+        .finally(() => { if (active) setLoadingPlan(false); });
+
+        return () => {
+            active = false;
+        };
     }, [id, name]);
 
     function addExercise(id, name) {
@@ -163,7 +172,9 @@ export default function PlanModal({ Close, visible, id, name }) {
                 <Pressable style={MainStyle.secondaryButton} onPress={() => setDeleteModal(false)}>
                     <Text style={MainStyle.buttonText}>No</Text>
                 </Pressable>
-                <Pressable style={MainStyle.button} onPress={() => {
+                <Pressable style={MainStyle.button} disabled={loadingDelete} onPress={() => {
+                    setLoadingDelete(true);
+                    setDeleteError("");
                     apiFetch("/plans/" + id, { method: "DELETE"})
                     .then(res => {
                         if (res.ok) {
@@ -173,12 +184,15 @@ export default function PlanModal({ Close, visible, id, name }) {
                         } else setDeleteError("Could not delete plan");
                     })
                     .catch(() => setDeleteError("Network error"))
+                    .finally(() => setLoadingDelete(false));
                 }}>
-                    <Text style={MainStyle.buttonText}>Yes</Text>
+                    <Text style={MainStyle.buttonText}>{loadingDelete ? "Loading..." : "Yes"}</Text>
                 </Pressable>
             </ModalOverlay>
             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} disabled={loadingPlan} onPress={() => {
+                <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} disabled={loadingPlan || loadingSave} onPress={() => {
+                    setLoadingSave(true);
+                    setStatus("");
                     apiFetch("/plans/" + id, {
                         method: "PATCH",
                         body: JSON.stringify({
@@ -198,8 +212,9 @@ export default function PlanModal({ Close, visible, id, name }) {
                         } else res.json().then(data => setStatus(data.error))
                     })
                     .catch(() => setStatus("Network error"))
+                    .finally(() => setLoadingSave(false));
                 }}>
-                    <Text style={MainStyle.buttonText}>Save</Text>
+                    <Text style={MainStyle.buttonText}>{loadingSave ? "Loading..." : "Save"}</Text>
                 </Pressable>
                 <Pressable style={[MainStyle.secondaryButton, MainStyle.buttonBlock]} onPress={Close}>
                     <Text style={MainStyle.buttonText}>Close</Text>

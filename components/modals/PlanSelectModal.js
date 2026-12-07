@@ -28,6 +28,7 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
     
     useEffect(() => {
         setLoadingPlans(true);
+        setPlans();
         setOffline(false);
         apiFetch("/plans")
         .then(async res => {
@@ -35,10 +36,7 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
             return res.json();
         })
         .then(data => setPlans(data.data))
-        .catch(() => {
-            setOffline(true);
-            isOffline(true);
-        })
+        .catch(() => { setOffline(true); isOffline(true); })
         .finally(() => setLoadingPlans(false));
     }, [refresh])
 
@@ -66,10 +64,7 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
                                     Close();
                                     navigation.navigate("Workout");
                                 })
-                                .catch(() => {
-                                    setOffline(true);
-                                    isOffline(true);
-                                })
+                                .catch(() => { setOffline(true); isOffline(true); })
                                 .finally(() => setLoadingPlanId(null))
                         }}>
                             <Text style={MainStyle.buttonText}>{loadingPlanId === plan.id ? "Loading..." : plan.name}</Text>

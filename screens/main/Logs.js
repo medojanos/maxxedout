@@ -35,24 +35,20 @@ export default function Logs() {
         apiFetch("/workouts/?limit=5")
         .then(async res => {
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Could not load workout logs");
+            if (!res.ok) throw new Error(data.error);
             setLatest(data.data);
             setLatestStatus();
         })
-        .catch(error => {
-            setLatest();
-            setLatestStatus(error.message || "Network error");
-        })
-        .finally(() => {
-            setLoadingLatest(false);
-        });
+        .catch(error => { setLatest(); setLatestStatus(error.message); })
+        .finally(() => setLoadingLatest(false));
 
         const date = new Date();
         fetchMarkedDates({year: date.getFullYear(), month: date.getMonth() + 1});
-    }, [refresh, workout]);
+    }, [refresh]);
 
     function fetchMarkedDates(date) {
         setLoadingCalendar(true);
+        setMarkedDates({});
         apiFetch("/workouts?month=" + date.year + "-" + String(date.month).padStart(2, '0'))
         .then(async res => {
             if (!res.ok) throw new Error();
@@ -76,15 +72,11 @@ export default function Logs() {
         apiFetch(url + param)
         .then(async res => {
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Could not load workout details");
+            if (!res.ok) throw new Error(data.error);
             setWorkouts(data.data);
         })
-        .catch(error => {
-            setLogStatus(error.message || "Network error");
-        })
-        .finally(() => {
-            setLoadingWorkouts(false);
-        });
+        .catch(error => setLogStatus(error.message))
+        .finally(() => setLoadingWorkouts(false));
         setLogModal(true);
     }
 
@@ -95,7 +87,7 @@ export default function Logs() {
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Keep track of your previous workouts</Text>
             </View>
             {loadingCalendar ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
-            <Calendar 
+            {!loadingCalendar ? <Calendar 
                 style={MainStyle.calendar}
                 enableSwipeMonths
                 firstDay={1}
@@ -111,7 +103,7 @@ export default function Logs() {
                 }}
                 markedDates={markedDates}
                 onMonthChange={fetchMarkedDates}>
-            </Calendar>
+            </Calendar> : null}
             <LogModal
                 visible={logModal}
                 status={logStatus}
@@ -121,7 +113,7 @@ export default function Logs() {
             </LogModal>
             <Text style={MainStyle.containerTitle}>Latest session</Text>
             <AlertBox
-                message={latestStatus || "Could not load workout logs"}
+                message={latestStatus}
                 visible={!!latestStatus}
             />
             {loadingLatest ? <Text style={MainStyle.lightText}>Loading...</Text> : null}

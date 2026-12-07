@@ -132,23 +132,36 @@ export default function Workout() {
                             apiFetch("/workouts?name=" + encodeURIComponent(workout.name))
                                 .then(async res => {
                                     const data = await res.json();
-                                    if (res.ok) {
-                                        setWorkout(prev => ({
-                                            ...prev,
-                                            plan: prev.plan.map(ex => {
-                                                const recentEx = data.data.find(r => r.name === ex.name);
-                                                return recentEx ? { ...ex, sets: Array.from(recentEx.sets, set => ({ weight: set.weight == 0 ? "" : set.weight.toString(), rep: set.rep == 0 ? "" : set.rep.toString() })) } : ex
-                                            })
-                                        }))
-                                            .finally(() => setLoadingRecent(false))
-                                    }
-                                        <Text style={MainStyle.buttonText}>{loadingRecent ? "Loading..." : "Import recent"}</Text>
+                                    if (!res.ok) throw new Error(data.error);
+
+                                    const recentExercises = data.data;
+                                    const matchedExercise = recentExercises?.find(recentWorkout =>
+                                        workout.plan.some(exercise => exercise.name === recentWorkout.name)
+                                    );
+
+                                    if (!matchedExercise) {
                                         setRecentModal(true);
+                                        return;
                                     }
+
+                                    setWorkout(prev => ({
+                                        ...prev,
+                                        plan: prev.plan.map(ex => {
+                                            const recentEx = recentExercises.find(r => r.name === ex.name);
+                                            return recentEx ? {
+                                                ...ex,
+                                                sets: Array.from(recentEx.sets, set => ({
+                                                    weight: set.weight == 0 ? "" : set.weight.toString(),
+                                                    rep: set.rep == 0 ? "" : set.rep.toString()
+                                                }))
+                                            } : ex;
+                                        })
+                                    }));
                                 })
-                                .catch(() => setStatus("Could not load recent workout"))
+                                .catch(error => setStatus(error.message))
+                                .finally(() => setLoadingRecent(false));
                         }}>
-                        <Text style={MainStyle.buttonText}>Import recent</Text>
+                        <Text style={MainStyle.buttonText}>{loadingRecent ? "Loading..." : "Import recent"}</Text>
                     </Pressable>
                     :
                     <TextInput

@@ -50,7 +50,11 @@ export default function App() {
                 await loadSettings();
 
                 const refreshToken = await getData("refresh_token");
-                if (!refreshToken) return;
+                if (!refreshToken) {
+                    setUserData(await getJson("user"));
+                    setWorkout(await getJson("workout"));
+                    return;
+                }
                 const res = await apiFetch("/auth");
                 if (!res.ok) return setUserData(null);
                 setUserData(await getJson("user"));
@@ -60,6 +64,7 @@ export default function App() {
                 const user = await getJson("user");
                 if (!user) return;
                 setUserData(user);
+                setWorkout(await getJson("workout"));
             }
             finally {
                 setLoading(false);

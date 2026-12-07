@@ -28,6 +28,8 @@ export default function Settings() {
     const [newRepassword, setNewRepassword] = useState("");
     const [pwdStrength, setPwdStrength] = useState("");
     const [picker, setPicker] = useState(false);
+    const [loadingNickname, setLoadingNickname] = useState(false);
+    const [loadingPassword, setLoadingPassword] = useState(false);
 
     const apiFetch = useApiFetch();
 
@@ -66,7 +68,7 @@ export default function Settings() {
                     <Text style={MainStyle.lightText}>Nickname: </Text>
                     <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                         <Text style={[MainStyle.lightText, MainStyle.spacingEndSmall]}>{userData.nickname}</Text>
-                        <Pressable onPress={() => {setNicknameModal(true); setStatus(null);}}>
+                        <Pressable onPress={() => {setNewNickname(userData.nickname); setNicknameModal(true); setStatus(null);}}>
                             <Ionicons name="create" color={Var.red} size={Var.iconSizes.sm}></Ionicons>
                         </Pressable>
                     </View>
@@ -97,7 +99,9 @@ export default function Settings() {
                     </View>
                 </ModalContent>
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                    <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} onPress={() => {
+                    <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} disabled={loadingNickname} onPress={() => {
+                        setLoadingNickname(true);
+                        setStatus("");
                         apiFetch("/users", {
                             method: "PATCH",
                             body: JSON.stringify({
@@ -110,9 +114,9 @@ export default function Settings() {
                             setUserData(prev => ({...prev, nickname: newNickname}));
                             setStatus(data.message);
                         })
-                        .catch(err => setStatus(err.message));
+                        .catch(err => setStatus(err.message)).finally(() => setLoadingNickname(false));
                     }}>
-                        <Text style={MainStyle.buttonText}>Save</Text>
+                        <Text style={MainStyle.buttonText}>{loadingNickname ? "Loading..." : "Save"}</Text>
                     </Pressable>
                     <Pressable style={[MainStyle.secondaryButton, MainStyle.buttonBlock]} onPress={() => setNicknameModal(false)}>
                         <Text style={MainStyle.buttonText}>Close</Text>
@@ -227,11 +231,12 @@ export default function Settings() {
                     {pwdStrength ? <Text style={MainStyle.strongText}>{pwdStrength}</Text> : null}
                 </ModalContent>
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                    <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} onPress={() => {
+                    <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} disabled={loadingPassword} onPress={() => {
                         setStatus("");
                         if (pwdStrength == "") return setStatus("Enter valid password")
                         if (pwdStrength == "Weak") return setStatus("Password is too weak");
                         if (newPassword != newRepassword) return setStatus("Passwords do not match");
+                        setLoadingPassword(true);
                         apiFetch("/users", {
                             method: "PATCH",
                             body: JSON.stringify({
@@ -244,9 +249,9 @@ export default function Settings() {
                             if (!res.ok) throw new Error(data.error)
                             setStatus(data.message);
                         })
-                        .catch(err => setStatus(err.message));
+                        .catch(err => setStatus(err.message)).finally(() => setLoadingPassword(false));
                     }}>
-                        <Text style={MainStyle.buttonText}>Save</Text>
+                        <Text style={MainStyle.buttonText}>{loadingPassword ? "Loading..." : "Save"}</Text>
                     </Pressable>
                     <Pressable style={[MainStyle.secondaryButton, MainStyle.buttonBlock]} onPress={() => setPasswordModal(false)}>
                         <Text style={MainStyle.buttonText}>Close</Text>
