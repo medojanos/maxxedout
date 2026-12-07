@@ -19,6 +19,7 @@ export default function Plans() {
     const [planModal, setPlanModal] = useState(false);
     const [planInfoModal, setPlanInfoModal] = useState(false);
     const [plans, setPlans] = useState();
+    const [loading, setLoading] = useState(true);
     const [planId, setPlanId] = useState();
     const [planName, setPlanName] = useState();
 
@@ -30,13 +31,18 @@ export default function Plans() {
     const navigation = useNavigation();
 
     useEffect(() => {
+        setLoading(true);
         apiFetch("/plans")
         .then(async res => {
             if (!res.ok) throw new Error();
             return res.json();
         })
-        .then(data => setPlans(data.data))
+        .then(data => {
+            setPlans(data.data);
+            setAlert(false);
+        })
         .catch(() => setAlert(true))
+        .finally(() => setLoading(false));
     }, [refresh])
 
     return (
@@ -46,7 +52,8 @@ export default function Plans() {
             <Pressable style={MainStyle.button} onPress={() => {navigation.navigate("CreatePlan")}}>
                 <Ionicons style={MainStyle.autoMargin} name="add-circle" size={Var.iconSizes.xl} color={Var.black}></Ionicons>
             </Pressable>
-            {
+            {loading ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
+            {!loading && (
                 plans ? plans.length > 0 ? 
                 plans.map(plan => (
                     <View key={plan.id} style={MainStyle.container}>
@@ -73,7 +80,7 @@ export default function Plans() {
                 <Text style={MainStyle.lightText}>Your plans will be displayed here!</Text>
                 :
                 <AlertBox message="Could not load plans" visible={alert}></AlertBox>
-            }
+            )}
             <PlanModal visible={planModal} Close={() => setPlanModal(false)} id={planId} name={planName}></PlanModal>
             <PlanInfoModal visible={planInfoModal} Close={() => setPlanInfoModal(false)} id={planId} name={planName}></PlanInfoModal>
         </ScrollView>

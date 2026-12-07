@@ -22,14 +22,20 @@ export default function PlanModal({ Close, visible, id, name }) {
     const [deleteError, setDeleteError] = useState("");
     const [searchModal, setSearchModal] = useState(false);
     const [status, setStatus] = useState("");
+    const [loadingPlan, setLoadingPlan] = useState(true);
 
     const apiFetch = useApiFetch();
 
     const { Refresh } = useContext(Context);
 
     useEffect(() => {
-        if (!id) return;
+        if (!id) {
+            setLoadingPlan(false);
+            return;
+        }
 
+        setLoadingPlan(true);
+        setStatus("");
         apiFetch("/plans/" + id)
         .then(async res => {
             if (!res.ok) throw new Error();
@@ -37,6 +43,7 @@ export default function PlanModal({ Close, visible, id, name }) {
         })
         .then(data => setPlan({ id: id, name: name, ownIndex: 0, exercises: Array.from(data.data, ex => ({id: ex.id, name: ex.name, sets: ex.sets == 0 ? "" : ex.sets.toString()})) }))
         .catch(() => setStatus("Network error"))
+        .finally(() => setLoadingPlan(false));
     }, [id, name]);
 
     function addExercise(id, name) {
@@ -93,11 +100,13 @@ export default function PlanModal({ Close, visible, id, name }) {
             </TextInput>
             <Pressable 
                 style={MainStyle.button} 
+                disabled={loadingPlan}
                 onPress={() => setSearchModal(true)}>
                     <Text style={MainStyle.buttonText}>Add exercise</Text>
             </Pressable>
             <ModalContent>
-                {plan?.exercises.map((exercise, index) => (
+                {loadingPlan ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
+                {!loadingPlan && plan?.exercises.map((exercise, index) => (
                     <View key={index} style={MainStyle.container}>
                         <View key={index} style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                             <ReArrange
@@ -142,7 +151,7 @@ export default function PlanModal({ Close, visible, id, name }) {
                 ownIndex={plan.ownIndex}
                 Close={() => setSearchModal(false)}>
             </AddExercise>
-            <Pressable style={[MainStyle.secondaryButton, {borderColor: Var.red}]} onPress={() => {setDeleteModal(true)}}><Text style={MainStyle.buttonText}>Delete plan</Text></Pressable>
+            <Pressable style={[MainStyle.secondaryButton, {borderColor: Var.red}]} disabled={loadingPlan} onPress={() => {setDeleteModal(true)}}><Text style={MainStyle.buttonText}>Delete plan</Text></Pressable>
             <ModalOverlay visible={deleteModal} onClose={() => setDeleteModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>
                     Are you sure you want to delete
@@ -169,7 +178,7 @@ export default function PlanModal({ Close, visible, id, name }) {
                 </Pressable>
             </ModalOverlay>
             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} onPress={() => {
+                <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} disabled={loadingPlan} onPress={() => {
                     apiFetch("/plans/" + id, {
                         method: "PATCH",
                         body: JSON.stringify({

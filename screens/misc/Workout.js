@@ -31,6 +31,7 @@ export default function Workout() {
     const [doneModal, setDoneModal] = useState(false);
     const [recentModal, setRecentModal] = useState(false);
     const [status, setStatus] = useState();
+    const [loadingRecent, setLoadingRecent] = useState(false);
 
     if (!workout) return <Loader />
 
@@ -124,8 +125,10 @@ export default function Workout() {
                 <AlertBox message={status} visible={!!status} />
                 {workout.id ?
                     <Pressable
+                        disabled={loadingRecent}
                         style={MainStyle.secondaryButton}
                         onPress={() => {
+                            setLoadingRecent(true);
                             apiFetch("/workouts?name=" + encodeURIComponent(workout.name))
                                 .then(async res => {
                                     const data = await res.json();
@@ -137,8 +140,9 @@ export default function Workout() {
                                                 return recentEx ? { ...ex, sets: Array.from(recentEx.sets, set => ({ weight: set.weight == 0 ? "" : set.weight.toString(), rep: set.rep == 0 ? "" : set.rep.toString() })) } : ex
                                             })
                                         }))
+                                            .finally(() => setLoadingRecent(false))
                                     }
-                                    else {
+                                        <Text style={MainStyle.buttonText}>{loadingRecent ? "Loading..." : "Import recent"}</Text>
                                         setRecentModal(true);
                                     }
                                 })

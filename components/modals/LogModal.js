@@ -15,7 +15,7 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle"
 
 
-export default function LogModal({visible, Close, workouts, status}) {
+export default function LogModal({visible, Close, workouts, status, loading}) {
     const [deleteModal, setDeleteModal] = useState(false);
     const [workoutToDelete, setWorkoutToDelete] = useState(null);
     const [deleteError, setDeleteError] = useState("");
@@ -24,9 +24,9 @@ export default function LogModal({visible, Close, workouts, status}) {
 
     return (
         <ModalOverlay visible={visible} onClose={Close}>
-            <AlertBox message={status} visible={!!status} />
             <ScrollView>
-                {workouts ? workouts.map(workout => (
+                {loading ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
+                {!loading && !status && workouts?.length ? workouts.map(workout => (
                     <View key={workout.id} style={MainStyle.spacingAfterSmall}>
                         <View style={MainStyle.inlineContainer}>
                             <Text style={MainStyle.containerTitle}>{workout.name}</Text>
@@ -55,8 +55,10 @@ export default function LogModal({visible, Close, workouts, status}) {
                             </View>
                         ))}
                     </View> 
-                )) : <Text style={MainStyle.lightText}>No workout details found.</Text>}
+                )) : null}
+                {!loading && !status && Array.isArray(workouts) && workouts.length === 0 ? <Text style={MainStyle.lightText}>No workout details found.</Text> : null}
             </ScrollView>
+            <AlertBox message={status} visible={!!status} />
             <ModalOverlay visible={deleteModal} onClose={() => setDeleteModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Are you sure you want to delete this log?</Text>
                 <AlertBox message={deleteError} visible={!!deleteError} />

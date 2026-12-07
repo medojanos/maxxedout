@@ -16,10 +16,13 @@ export default function Login() {
     const [status, setStatus] = useState(null); 
     const [heading, setHeading] = useState(null);
     const [alert, setAlert] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const { setRefreshToken, setAccessToken, setUserData } = useContext(Context);
 
     async function Authenticate() {
+        if (loading) return;
+        setLoading(true);
         setAlert(false)
         setHeading(null)
         setStatus(null)
@@ -48,7 +51,9 @@ export default function Login() {
             setAlert(true)
             setHeading("Oops! Something went wrong.")
             setStatus("Please try again later.")
-        };
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -73,9 +78,10 @@ export default function Login() {
             </View>
             <View style={{height: "40%"}}>
                 <Pressable
+                    disabled={loading}
                     onPress={Authenticate}
                     style={MainStyle.button}>
-                    <Text style={MainStyle.buttonText}>Login</Text>
+                    <Text style={MainStyle.buttonText}>{loading ? "Loading..." : "Login"}</Text>
                 </Pressable>
                 <Pressable
                     onPress={() => {Linking.openURL(Constants.expoConfig.extra.WEB_URL + "/password-recovery")}}>

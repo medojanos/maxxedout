@@ -14,6 +14,7 @@ import MainStyle from "../../style/MainStyle";
 export default function AddExerciseModal({visible, exercise, addExercise, Close, onConfirm}) {
     const [exerciseInfos, setExerciseInfos] = useState(null);
     const [error, setError] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const apiFetch = useApiFetch();
 
@@ -21,12 +22,14 @@ export default function AddExerciseModal({visible, exercise, addExercise, Close,
         if (!visible || !exercise) {
             setExerciseInfos(null);
             setError(false);
+            setLoading(false);
             return;
         }
 
         let active = true;
         setExerciseInfos(null);
         setError(false);
+        setLoading(true);
 
         apiFetch("/exercises/" + exercise.id)
         .then(async res => {
@@ -34,10 +37,16 @@ export default function AddExerciseModal({visible, exercise, addExercise, Close,
             return res.json();
         })
         .then(data => {
-            if (active) setExerciseInfos(data.data);
+            if (active) {
+                setExerciseInfos(data.data);
+                setLoading(false);
+            }
         })
         .catch(() => {
-            if (active) setError(true);
+            if (active) {
+                setError(true);
+                setLoading(false);
+            }
         });
 
         return () => {
@@ -59,6 +68,7 @@ export default function AddExerciseModal({visible, exercise, addExercise, Close,
                 Add {exercise?.name}?
             </Text>
             <ModalContent>
+                {loading ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
                 <AlertBox
                     message="Could not load exercise details"
                     visible={error}

@@ -41,31 +41,37 @@ function MostImpressive(squat, bench, deadlift) {
 export default function Statistics() {
     const [statistics, setStatistics] = useState();
     const [offline, setOffline] = useState(false);
+    const [loadingStatistics, setLoadingStatistics] = useState(true);
 
     const [exercises, setExercises] = useState([]);
+    const [loadingExercises, setLoadingExercises] = useState(true);
 
     const apiFetch = useApiFetch();
 
     const { workout, refresh} = useContext(Context);
 
     useEffect(() => {
+        setLoadingStatistics(true);
         apiFetch("/statistics")
         .then(async res => {
             if (!res.ok) throw new Error();
             return res.json();
         })
         .then(data => setStatistics(data.data))
-        .catch(() => setOffline(true));
+        .catch(() => setOffline(true))
+        .finally(() => setLoadingStatistics(false));
     }, [workout, refresh]);
 
     useEffect(() => {
+        setLoadingExercises(true);
         apiFetch("/statistics/getExercises")
         .then(async res => {
             if (!res.ok) throw new Error();
             return res.json();
         })
         .then(data => setExercises(data.data))
-        .catch(() => setOffline(true));
+        .catch(() => setOffline(true))
+        .finally(() => setLoadingExercises(false));
     }, [workout, refresh]);
 
     
@@ -81,7 +87,8 @@ export default function Statistics() {
 
     return (
         <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
-            {statistics ?
+            {loadingStatistics ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
+            {!loadingStatistics && statistics ?
             <View>
                 <Text style={MainStyle.screenTitle}>Statistics</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Your training progress at a glance</Text>
@@ -105,7 +112,7 @@ export default function Statistics() {
                     <Text style={MainStyle.strongText}>{statistics.avgDuration} minutes</Text>
                 </View>
                 <Text style={MainStyle.containerTitle}>Strength & volume</Text>
-                {oneRepMaxes.some(max => max.onerm > 0) ?
+                {loadingExercises ? <Text style={MainStyle.lightText}>Loading...</Text> : oneRepMaxes.some(max => max.onerm > 0) ?
                     <View>
                         <View style={MainStyle.container}>
                             <Text style={[MainStyle.strongText, MainStyle.spacingAfterSmall]}>Personal records</Text>
@@ -153,8 +160,9 @@ export default function Statistics() {
                     <Text style={MainStyle.strongText}>{statistics.totalWeight} kg</Text>
                 </View>
             </View> 
-            :
+            : !loadingStatistics ?
             <AlertBox message="Could not load your statistics" visible={offline}></AlertBox>
+            : null
             }
         </ScrollView>
     );

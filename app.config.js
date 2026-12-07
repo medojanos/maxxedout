@@ -27,7 +27,7 @@ export default {
       "package": "com.medojanos.maxxedout"
     },
     "androidNavigationBar": {
-      "visible": "sticky-immersive"
+      "visible": "visible"
     },
     "extra": {
       "eas": {

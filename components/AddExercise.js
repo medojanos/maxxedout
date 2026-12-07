@@ -19,6 +19,7 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
     const [selectedExercise, setSelectedExercise] = useState(null);
 
     const [offline, setOffline] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     const [searchText, setSearchText] = useState("");
     const [type, setType] = useState("");
@@ -38,21 +39,22 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
     }
 
     useEffect(() => {
-        apiFetch("/exercises")
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
+        Promise.all([
+            apiFetch("/exercises").then(async res => {
+                if (!res.ok) throw new Error();
+                return res.json();
+            }),
+            apiFetch("/muscle_groups").then(async res => {
+                if (!res.ok) throw new Error();
+                return res.json();
+            })
+        ])
+        .then(([exerciseData, muscleGroupData]) => {
+            setExercises(exerciseData.data);
+            setMuscleGroups(muscleGroupData.data);
         })
-        .then(data => setExercises(data.data))
-        .catch(() => setOffline(true));
-
-        apiFetch("/muscle_groups")
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
-        .then(data => setMuscleGroups(data.data))
-        .catch(() => setOffline(true));
+        .catch(() => setOffline(true))
+        .finally(() => setLoading(false));
     },[])
 
     const filteredExercises = exercises
@@ -110,6 +112,7 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
             </View>
             <ModalContent 
                 style={{maxHeight: 240}}>
+                {loading ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
                 {filteredExercises.map((exercise) => (
                     <Pressable
                         key={exercise.id}

@@ -18,6 +18,8 @@ import MainStyle from "../../style/MainStyle"
 export default function PlanSelectModal({Close, visible, isOffline}) {
     const [plans, setPlans] = useState();
     const [offline, setOffline] = useState(false);
+    const [loadingPlans, setLoadingPlans] = useState(true);
+    const [loadingPlanId, setLoadingPlanId] = useState(null);
 
     const { setWorkout, refresh } = useContext(Context);
 
@@ -25,6 +27,8 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
     const navigation = useNavigation();
     
     useEffect(() => {
+        setLoadingPlans(true);
+        setOffline(false);
         apiFetch("/plans")
         .then(async res => {
             if (!res.ok) throw new Error();
@@ -35,19 +39,23 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
             setOffline(true);
             isOffline(true);
         })
+        .finally(() => setLoadingPlans(false));
     }, [refresh])
 
     return (
         <ModalOverlay visible={visible} onClose={Close}>
             <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Select a plan</Text>
             <ModalContent>
-                {
+                {loadingPlans ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
+                {!loadingPlans && (
                     plans ? plans.length != 0 ? 
                     plans.map(plan => (
                         <Pressable 
                             key={plan.id}
                             style={[MainStyle.secondaryButton, MainStyle.spacingAfterSmall]}
+                            disabled={loadingPlanId !== null}
                             onPress={() => {
+                                setLoadingPlanId(plan.id);
                                 apiFetch("/plans/" + plan.id)
                                 .then(async res => {
                                     if (!res.ok) throw new Error();
@@ -62,22 +70,23 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
                                     setOffline(true);
                                     isOffline(true);
                                 })
+                                .finally(() => setLoadingPlanId(null))
                         }}>
-                            <Text style={MainStyle.buttonText}>{plan.name}</Text>
+                            <Text style={MainStyle.buttonText}>{loadingPlanId === plan.id ? "Loading..." : plan.name}</Text>
                         </Pressable>)) 
                     :
                     <Text style={[MainStyle.lightText, {fontWeight: "bold"}]}>No plans yet</Text>
                     : 
                     <AlertBox message="Could not load plans" visible={offline}></AlertBox>
-                }
+                )}
             </ModalContent>
-            {plans?.length === 0 ? (
+            {!loadingPlans && plans?.length === 0 ? (
                 <Pressable style={MainStyle.button} onPress={() => {navigation.navigate("CreatePlan"); Close();}}>
                     <Text style={MainStyle.buttonText}>Create a plan</Text>
                 </Pressable>
             ) : null}
             {
-                plans ?
+                !loadingPlans && plans ?
                 <Pressable
                     style={[MainStyle.secondaryButton, {borderColor: Var.red}]}
                     onPress={() => {

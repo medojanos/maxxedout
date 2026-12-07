@@ -15,10 +15,12 @@ export default function ExerciseInfoModal({id, name, maxWidth}) {
     const [exerciseInfos, setExerciseInfos] = useState();
     const [visible, setVisible] = useState(false);
     const [error, setError] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     const apiFetch = useApiFetch();
 
     useEffect(() => {
+        setLoading(true);
         apiFetch("/exercises/" + id)
         .then(async res => {
             if (!res.ok) throw new Error();
@@ -26,6 +28,7 @@ export default function ExerciseInfoModal({id, name, maxWidth}) {
         })
         .then(data => setExerciseInfos(data.data))
         .catch(() => setError(true))
+        .finally(() => setLoading(false));
     }, [id]);
 
     const hasSecondaryMuscleGroups = exerciseInfos?.muscle_groups?.Secondary?.length > 0;
@@ -40,6 +43,7 @@ export default function ExerciseInfoModal({id, name, maxWidth}) {
             <ModalOverlay visible={visible} onClose={() => setVisible(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>{exerciseInfos?.name}</Text>
                 <ModalContent>
+                    {loading ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
                     <AlertBox message="Could not load exercise details" visible={error} />
                     {exerciseInfos ? (
                         <View>

@@ -17,32 +17,42 @@ export default function Logs() {
     const [workouts, setWorkouts] = useState();
     const [latest, setLatest] = useState();
     const [logModal, setLogModal] = useState(false);
-    const [status, setStatus] = useState();
+    const [latestStatus, setLatestStatus] = useState();
+    const [logStatus, setLogStatus] = useState();
     const [markedDates, setMarkedDates] = useState({});
-    const [offline, setOffline] = useState(false);
+    const [loadingLatest, setLoadingLatest] = useState(true);
+    const [loadingCalendar, setLoadingCalendar] = useState(true);
+    const [loadingWorkouts, setLoadingWorkouts] = useState(false);
 
     const { workout, refresh } = useContext(Context);
 
     const apiFetch = useApiFetch();
 
     useEffect(() => {
+        setLatest();
+        setLatestStatus();
+        setLoadingLatest(true);
         apiFetch("/workouts/?limit=5")
         .then(async res => {
-            setStatus();
             const data = await res.json();
-            if (res.ok) {
-                setLatest(data.data);
-            } else {
-                setStatus(data.error);
-            }
+            if (!res.ok) throw new Error(data.error || "Could not load workout logs");
+            setLatest(data.data);
+            setLatestStatus();
         })
-        .catch(() => setOffline(true));
+        .catch(error => {
+            setLatest();
+            setLatestStatus(error.message || "Network error");
+        })
+        .finally(() => {
+            setLoadingLatest(false);
+        });
 
         const date = new Date();
         fetchMarkedDates({year: date.getFullYear(), month: date.getMonth() + 1});
     }, [refresh, workout]);
 
     function fetchMarkedDates(date) {
+        setLoadingCalendar(true);
         apiFetch("/workouts?month=" + date.year + "-" + String(date.month).padStart(2, '0'))
         .then(async res => {
             if (!res.ok) throw new Error();
@@ -55,19 +65,25 @@ export default function Logs() {
             })
             setMarkedDates(marks);
         })
-        .catch(() => setOffline(true))
+        .catch(() => {})
+        .finally(() => setLoadingCalendar(false));
     }
 
     function fetchWorkouts(url, param) {
+        setLogStatus();
+        setWorkouts();
+        setLoadingWorkouts(true);
         apiFetch(url + param)
         .then(async res => {
             const data = await res.json();
-            setStatus();
-            setWorkouts();
-            res.ok ? setWorkouts(data.data) : setStatus(data.error);
+            if (!res.ok) throw new Error(data.error || "Could not load workout details");
+            setWorkouts(data.data);
         })
-        .catch(() => {
-            setStatus("Network error")
+        .catch(error => {
+            setLogStatus(error.message || "Network error");
+        })
+        .finally(() => {
+            setLoadingWorkouts(false);
         });
         setLogModal(true);
     }
@@ -78,6 +94,7 @@ export default function Logs() {
                 <Text style={MainStyle.screenTitle}>Training log.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Keep track of your previous workouts</Text>
             </View>
+            {loadingCalendar ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
             <Calendar 
                 style={MainStyle.calendar}
                 enableSwipeMonths
@@ -97,16 +114,18 @@ export default function Logs() {
             </Calendar>
             <LogModal
                 visible={logModal}
-                status={status}
+                status={logStatus}
+                loading={loadingWorkouts}
                 Close={() => setLogModal(false)}
                 workouts={workouts}>
             </LogModal>
             <Text style={MainStyle.containerTitle}>Latest session</Text>
             <AlertBox
-                message={status || "Could not load workout logs"}
-                visible={!!status || offline}
+                message={latestStatus || "Could not load workout logs"}
+                visible={!!latestStatus}
             />
-            {latest ?
+            {loadingLatest ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
+            {!loadingLatest && latest ?
                 latest.length > 0 ?
                 latest.map((workout, index) => (
                     <View key={index} style={MainStyle.container}>
