@@ -1,5 +1,5 @@
 // React
-import { View, Text, Pressable, TextInput, ScrollView} from "react-native";
+import { View, Text, Pressable, TextInput} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, useEffect, useContext } from "react";
 
@@ -8,7 +8,7 @@ import AddExercise from "../AddExercise";
 import { Context } from "../../misc/Provider";
 import ExerciseInfoModal from "./ExerciseInfoModal";
 import ReArrange from "../ReArrange";
-import ModalOverlay from "../ModalOverlay";
+import ModalOverlay, { ModalContent } from "../ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
 import AlertBox from "../AlertBox";
 
@@ -94,9 +94,9 @@ export default function PlanModal({ Close, visible, id, name }) {
             <Pressable 
                 style={MainStyle.button} 
                 onPress={() => setSearchModal(true)}>
-                    <Text style={MainStyle.buttonText}>Add exorcism</Text>
+                    <Text style={MainStyle.buttonText}>Add exercise</Text>
             </Pressable>
-            <ScrollView>
+            <ModalContent>
                 {plan?.exercises.map((exercise, index) => (
                     <View key={index} style={MainStyle.container}>
                         <View key={index} style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
@@ -134,8 +134,8 @@ export default function PlanModal({ Close, visible, id, name }) {
                             </Pressable>
                         </View>
                     </View>
-                ))}
-            </ScrollView>
+            ))}
+            </ModalContent>
             <AddExercise
                 visible={searchModal}
                 addExercise={addExercise}
@@ -148,7 +148,9 @@ export default function PlanModal({ Close, visible, id, name }) {
                     Are you sure you want to delete
                     <Text style={{fontStyle: "italic"}}> {name}</Text> ?
                 </Text>
-                <AlertBox message={deleteError} visible={!!deleteError} />
+                <ModalContent>
+                    <AlertBox message={deleteError} visible={!!deleteError} />
+                </ModalContent>
                 <Pressable style={MainStyle.secondaryButton} onPress={() => setDeleteModal(false)}>
                     <Text style={MainStyle.buttonText}>No</Text>
                 </Pressable>

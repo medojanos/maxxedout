@@ -1,11 +1,11 @@
 // React
-import { View, Text, ScrollView, Pressable, TextInput } from "react-native";
+import { View, Text, Pressable, TextInput } from "react-native";
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useState, useEffect } from "react";
 import * as Var from "../style/Variables";
 
 // Misc
-import ModalOverlay from "./ModalOverlay";
+import ModalOverlay, { ModalContent } from "./ModalOverlay";
 import AlertBox from "./AlertBox";
 import useApiFetch from "../misc/ApiFetch";
 import AddExerciseModal from "./modals/AddExerciseModal";
@@ -108,7 +108,7 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
                     setValue={setMuscleGroup}>
                 </DropDownPicker>
             </View>
-            <ScrollView 
+            <ModalContent 
                 style={{maxHeight: 240}}>
                 {filteredExercises.map((exercise) => (
                     <Pressable
@@ -118,12 +118,13 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
                         <Text style={MainStyle.exerciseListItemText}>{exercise.name}</Text>
                     </Pressable>                                  
                 ))}
-            </ScrollView>
+            </ModalContent>
             <AddExerciseModal
                 visible={!!selectedExercise}
                 exercise={selectedExercise}
                 addExercise={addExercise}
-                Close={closeExerciseConfirmation}>
+                Close={closeExerciseConfirmation}
+                onConfirm={closeSearch}>
             </AddExerciseModal>
             <Pressable 
                 onPress={() => {

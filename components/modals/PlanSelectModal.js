@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 
 // Misc
 import { Context } from "../../misc/Provider";
-import ModalOverlay from "../ModalOverlay";
+import ModalOverlay, { ModalContent } from "../ModalOverlay";
 import AlertBox from "../AlertBox";
 import useApiFetch from "../../misc/ApiFetch";
 
@@ -40,40 +40,42 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
     return (
         <ModalOverlay visible={visible} onClose={Close}>
             <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Select a plan</Text>
-            {
-                plans ? plans.length != 0 ? 
-                plans.map(plan => (
-                    <Pressable 
-                        key={plan.id}
-                        style={[MainStyle.secondaryButton, MainStyle.spacingAfterSmall]}
-                        onPress={() => {
-                            apiFetch("/plans/" + plan.id)
-                            .then(async res => {
-                                if (!res.ok) throw new Error();
-                                return res.json();
-                            })
-                            .then(data => {
-                                setWorkout({id: plan.id, name: plan.name, started_at: dayjs().format("YYYY-MM-DD HH:mm:ss"), ownIndex : 0, plan: Array.from(data.data, exercise => ({id: exercise.id, name: exercise.name, type: exercise.type, sets: Array.from({length: exercise.sets}, () => ({"weight": "", "rep": ""}))}))});
-                                Close();
-                                navigation.navigate("Workout");
-                            })
-                            .catch(() => {
-                                setOffline(true);
-                                isOffline(true);
-                            })
-                    }}>
-                        <Text style={MainStyle.buttonText}>{plan.name}</Text>
-                    </Pressable>)) 
-                :
-                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
+            <ModalContent>
+                {
+                    plans ? plans.length != 0 ? 
+                    plans.map(plan => (
+                        <Pressable 
+                            key={plan.id}
+                            style={[MainStyle.secondaryButton, MainStyle.spacingAfterSmall]}
+                            onPress={() => {
+                                apiFetch("/plans/" + plan.id)
+                                .then(async res => {
+                                    if (!res.ok) throw new Error();
+                                    return res.json();
+                                })
+                                .then(data => {
+                                    setWorkout({id: plan.id, name: plan.name, started_at: dayjs().format("YYYY-MM-DD HH:mm:ss"), ownIndex : 0, plan: Array.from(data.data, exercise => ({id: exercise.id, name: exercise.name, type: exercise.type, sets: Array.from({length: exercise.sets}, () => ({"weight": "", "rep": ""}))}))});
+                                    Close();
+                                    navigation.navigate("Workout");
+                                })
+                                .catch(() => {
+                                    setOffline(true);
+                                    isOffline(true);
+                                })
+                        }}>
+                            <Text style={MainStyle.buttonText}>{plan.name}</Text>
+                        </Pressable>)) 
+                    :
                     <Text style={[MainStyle.lightText, {fontWeight: "bold"}]}>No plans yet</Text>
-                    <Pressable style={[MainStyle.button]} onPress={() => {navigation.navigate("CreatePlan"); Close();}}>
-                        <Text style={MainStyle.buttonText}>Create a plan</Text>
-                    </Pressable> 
-                </View>
-                : 
-                <AlertBox message="Could not load plans" visible={offline}></AlertBox>
-            }
+                    : 
+                    <AlertBox message="Could not load plans" visible={offline}></AlertBox>
+                }
+            </ModalContent>
+            {plans?.length === 0 ? (
+                <Pressable style={MainStyle.button} onPress={() => {navigation.navigate("CreatePlan"); Close();}}>
+                    <Text style={MainStyle.buttonText}>Create a plan</Text>
+                </Pressable>
+            ) : null}
             {
                 plans ?
                 <Pressable

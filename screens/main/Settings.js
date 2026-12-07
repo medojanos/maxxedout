@@ -7,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Context } from "../../misc/Provider";
 import RandomName from "../../misc/RandomName";
 import Constants from 'expo-constants';
-import ModalOverlay from "../../components/ModalOverlay";
+import ModalOverlay, { ModalContent } from "../../components/ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
 
 // Style
@@ -79,21 +79,23 @@ export default function Settings() {
             </View>
             <ModalOverlay visible={nicknameModal} onClose={() => setNicknameModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Edit nickname</Text>
-                <AlertBox message={status} visible={!!status} />
-                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                    <TextInput
-                        value={newNickname}
-                        placeholder="Enter new nickname..."
-                        style={[MainStyle.input, {width: "60%"}]}
-                        onChangeText={text => {
-                            if (text.length > 20) return setStatus("Nickname cannot be longer than 20 characters");
-                            setNewNickname(text);
-                        }}>
-                    </TextInput>
-                    <Pressable onPress={() => {setNewNickname(RandomName());}}>
-                        <Ionicons name="dice-outline" color={Var.red} size={Var.iconSizes.md}></Ionicons>
-                    </Pressable>
-                </View>
+                <ModalContent>
+                    <AlertBox message={status} visible={!!status} />
+                    <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
+                        <TextInput
+                            value={newNickname}
+                            placeholder="Enter new nickname..."
+                            style={[MainStyle.input, {width: "60%"}]}
+                            onChangeText={text => {
+                                if (text.length > 20) return setStatus("Nickname cannot be longer than 20 characters");
+                                setNewNickname(text);
+                            }}>
+                        </TextInput>
+                        <Pressable onPress={() => {setNewNickname(RandomName());}}>
+                            <Ionicons name="dice-outline" color={Var.red} size={Var.iconSizes.md}></Ionicons>
+                        </Pressable>
+                    </View>
+                </ModalContent>
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} onPress={() => {
                         apiFetch("/users", {
@@ -174,7 +176,7 @@ export default function Settings() {
                 <Pressable 
                     style={[MainStyle.secondaryButton, {borderColor: Var.red}]} 
                     onPress={() => Linking.openURL(Constants.expoConfig.extra.WEB_URL + "/delete-account")}>
-                    <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, {justifyContent: "center"}]}>
+                    <View style={[MainStyle.inlineContainer, {justifyContent: "center"}]}>
                         <Text style={MainStyle.buttonText}>Delete account</Text>
                         <Ionicons name="link" color={Var.white} size={Var.iconSizes.sm}></Ionicons>
                     </View>
@@ -202,26 +204,28 @@ export default function Settings() {
             </View>
             <ModalOverlay visible={passwordModal} onClose={() => setPasswordModal(false)}>
                 <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>Edit password</Text>
-                <AlertBox message={status} visible={!!status} />
-                <TextInput
-                    secureTextEntry
-                    placeholder="Enter current password..."
-                    style={MainStyle.input}
-                    onChangeText={setCurrentPassword}>
-                </TextInput>
-                <TextInput
-                    secureTextEntry
-                    placeholder="Enter new password..."
-                    style={MainStyle.input}
-                    onChangeText={evaluatePwdStrength}>
-                </TextInput>
-                <TextInput
-                    secureTextEntry
-                    placeholder="Reenter new password..."
-                    style={MainStyle.input}
-                    onChangeText={setNewRepassword}>
-                </TextInput>
-                {pwdStrength ? <Text style={MainStyle.strongText}>{pwdStrength}</Text> : null}
+                <ModalContent>
+                    <AlertBox message={status} visible={!!status} />
+                    <TextInput
+                        secureTextEntry
+                        placeholder="Enter current password..."
+                        style={MainStyle.input}
+                        onChangeText={setCurrentPassword}>
+                    </TextInput>
+                    <TextInput
+                        secureTextEntry
+                        placeholder="Enter new password..."
+                        style={MainStyle.input}
+                        onChangeText={evaluatePwdStrength}>
+                    </TextInput>
+                    <TextInput
+                        secureTextEntry
+                        placeholder="Reenter new password..."
+                        style={MainStyle.input}
+                        onChangeText={setNewRepassword}>
+                    </TextInput>
+                    {pwdStrength ? <Text style={MainStyle.strongText}>{pwdStrength}</Text> : null}
+                </ModalContent>
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Pressable style={[MainStyle.button, MainStyle.buttonBlock]} onPress={() => {
                         setStatus("");

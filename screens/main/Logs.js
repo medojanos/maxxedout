@@ -74,10 +74,6 @@ export default function Logs() {
 
     return (
         <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
-            <AlertBox
-                message={status || "Could not load workout logs"}
-                visible={!!status || offline}
-            />
             <View>
                 <Text style={MainStyle.screenTitle}>Training log.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Keep track of your previous workouts</Text>
@@ -106,6 +102,10 @@ export default function Logs() {
                 workouts={workouts}>
             </LogModal>
             <Text style={MainStyle.containerTitle}>Latest session</Text>
+            <AlertBox
+                message={status || "Could not load workout logs"}
+                visible={!!status || offline}
+            />
             {latest ?
                 latest.length > 0 ?
                 latest.map((workout, index) => (
