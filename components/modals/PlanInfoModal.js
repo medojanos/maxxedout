@@ -4,7 +4,7 @@ import { useState, useEffect, useContext } from "react";
 
 // Misc
 import { Context } from "../../misc/Provider";
-import ModalOverlay from "../ModalOverlay";
+import ModalOverlay, { ModalContent } from "../ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
 import AlertBox from "../AlertBox";
 import displayTime from "../../misc/DisplayTime";
@@ -40,53 +40,55 @@ export default function PlanInfoModal({ Close, visible, id, name }) {
     return (
         <ModalOverlay visible={visible} onClose={Close}>
             <Text style={[MainStyle.containerTitle, MainStyle.modalTitle]}>{name} details</Text>
-            <AlertBox message={status} visible={!!status} />
-            <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, MainStyle.spacingVerticalSmall]}>
-                <Text style={MainStyle.lightText}>Estimated time: </Text>
-                <Text style={MainStyle.lightText}>{displayTime(calculateEstimatedTime(planInfo?.totalExercises || 0, planInfo?.totalSets || 0))}</Text>
-            </View>
-            <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, MainStyle.spacingVerticalSmall]}>
-                <Text style={MainStyle.lightText}>Total exercises: {planInfo?.totalExercises}</Text>
-                <Text style={MainStyle.lightText}>Total sets: {planInfo?.totalSets}</Text>
-            </View>
-            {planInfo?.muscle_groups?.some(mg => mg.role === "Primary") ? (
-                <>
-                    <Text style={[MainStyle.containerTitle, MainStyle.spacingVerticalSmall]}>
-                        Primary muscle groups
-                    </Text>
-                    {planInfo.muscle_groups
-                        .filter(mg => mg.role === "Primary")
-                        .map((mg, index) => (
-                            <View key={`${mg.muscle_group}-${index}`} style={MainStyle.inlineContainer}>
-                                <Text style={MainStyle.lightText}>{mg.muscle_group}</Text>
-                                <Text style={MainStyle.lightText}>{mg.sets} sets</Text>
-                            </View>
-                        ))}
-                </>
-            ) : null}
-            {planInfo?.muscle_groups?.some(mg => mg.role === "Secondary") ? (
-                <>
-                    <Text style={[MainStyle.containerTitle, MainStyle.spacingVerticalSmall]}>
-                        Secondary muscle groups
-                    </Text>
-                    {planInfo.muscle_groups
-                        .filter(mg => mg.role === "Secondary")
-                        .map((mg, index) => (
-                            <View key={`${mg.muscle_group}-${index}`} style={MainStyle.inlineContainer}>
-                                <Text style={MainStyle.lightText}>{mg.muscle_group}</Text>
-                                <Text style={MainStyle.lightText}>{mg.sets} sets</Text>
-                            </View>
-                        ))}
-                </>
-            ) : null}
-            {planInfo?.types?.length > 0 ? <Text style={[MainStyle.containerTitle, MainStyle.spacingVerticalSmall]}>Types</Text> : null}
-            {planInfo?.types.map((type, index) => (
-                <View key={index} style={MainStyle.inlineContainer}>
-                    <Text style={MainStyle.lightText}>{type.type}</Text>
-                    <Text style={MainStyle.lightText}>{type.exercises} exercise</Text>
-                    <Text style={MainStyle.lightText}>{type.sets} sets</Text>
+            <ModalContent>
+                <AlertBox message={status} visible={!!status} />
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, MainStyle.spacingVerticalSmall]}>
+                    <Text style={MainStyle.lightText}>Estimated time: </Text>
+                    <Text style={MainStyle.lightText}>{displayTime(calculateEstimatedTime(planInfo?.totalExercises || 0, planInfo?.totalSets || 0))}</Text>
                 </View>
-            ))}
+                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, MainStyle.spacingVerticalSmall]}>
+                    <Text style={MainStyle.lightText}>Total exercises: {planInfo?.totalExercises}</Text>
+                    <Text style={MainStyle.lightText}>Total sets: {planInfo?.totalSets}</Text>
+                </View>
+                {planInfo?.muscle_groups?.some(mg => mg.role === "Primary") ? (
+                    <>
+                        <Text style={[MainStyle.containerTitle, MainStyle.spacingVerticalSmall]}>
+                            Primary muscle groups
+                        </Text>
+                        {planInfo.muscle_groups
+                            .filter(mg => mg.role === "Primary")
+                            .map((mg, index) => (
+                                <View key={`${mg.muscle_group}-${index}`} style={MainStyle.inlineContainer}>
+                                    <Text style={MainStyle.lightText}>{mg.muscle_group}</Text>
+                                    <Text style={MainStyle.lightText}>{mg.sets} sets</Text>
+                                </View>
+                            ))}
+                    </>
+                ) : null}
+                {planInfo?.muscle_groups?.some(mg => mg.role === "Secondary") ? (
+                    <>
+                        <Text style={[MainStyle.containerTitle, MainStyle.spacingVerticalSmall]}>
+                            Secondary muscle groups
+                        </Text>
+                        {planInfo.muscle_groups
+                            .filter(mg => mg.role === "Secondary")
+                            .map((mg, index) => (
+                                <View key={`${mg.muscle_group}-${index}`} style={MainStyle.inlineContainer}>
+                                    <Text style={MainStyle.lightText}>{mg.muscle_group}</Text>
+                                    <Text style={MainStyle.lightText}>{mg.sets} sets</Text>
+                                </View>
+                            ))}
+                    </>
+                ) : null}
+                {planInfo?.types?.length > 0 ? <Text style={[MainStyle.containerTitle, MainStyle.spacingVerticalSmall]}>Types</Text> : null}
+                {planInfo?.types.map((type, index) => (
+                    <View key={index} style={MainStyle.inlineContainer}>
+                        <Text style={MainStyle.lightText}>{type.type}</Text>
+                        <Text style={MainStyle.lightText}>{type.exercises} exercise</Text>
+                        <Text style={MainStyle.lightText}>{type.sets} sets</Text>
+                    </View>
+                ))}
+            </ModalContent>
             <Pressable style={MainStyle.button} onPress={Close}>
                 <Text style={MainStyle.buttonText}>Close</Text>
             </Pressable>

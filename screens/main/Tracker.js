@@ -18,7 +18,7 @@ import RandomQuote from "../../misc/RandomQuote";
 import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle";
 import AlertBox from "../../components/AlertBox";
-import ModalOverlay from "../../components/ModalOverlay";
+import ModalOverlay, { ModalContent } from "../../components/ModalOverlay";
 
 export default function Tracker() {
     const { userData, workout, setWorkout } = useContext(Context);
@@ -193,13 +193,15 @@ export default function Tracker() {
                     </View> 
                     }
                     <ModalOverlay visible={cardioModal} onClose={() => setCardioModal(false)}>
-                        <TextInput 
-                            style={MainStyle.input}
-                            value={workout.name} 
-                            onChangeText={text => {
-                                setWorkout(prev => ({...prev, name: text}));
-                            }}>
-                        </TextInput>
+                        <ModalContent>
+                            <TextInput 
+                                style={MainStyle.input}
+                                value={workout.name} 
+                                onChangeText={text => {
+                                    setWorkout(prev => ({...prev, name: text}));
+                                }}>
+                            </TextInput>
+                        </ModalContent>
                         <Pressable style={MainStyle.button} onPress={() => setCardioModal(false)}>
                             <Text style={MainStyle.buttonText}>OK</Text>
                         </Pressable>
@@ -222,8 +224,10 @@ export default function Tracker() {
                         setWorkout={setWorkout}
                     />
                 </>
-                : 
+                :
                 <>
+                { !offline ? 
+                    <>
                     <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, MainStyle.callout]}>
                         <View>
                             <Text style={MainStyle.containerTitle}>Choose a workout</Text>
@@ -234,21 +238,20 @@ export default function Tracker() {
                             <Ionicons style={MainStyle.autoMargin} name="play-circle" size={Var.iconSizes.xl} color={Var.white}></Ionicons>
                         </Pressable> 
                     </View>
-                    { !offline ? 
-                        <View style={MainStyle.container}>
-                            <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
-                                <Text style={MainStyle.containerTitle}>Cardio</Text>
-                                <Pressable style={[MainStyle.button, MainStyle.buttonBlock, MainStyle.spacingNone]} onPress={() => {
-                                    setWorkout({name: "Cardio", type: "cardio", started_at: dayjs().format("YYYY-MM-DD HH:mm:ss")})
-                                }}>
-                                    <Text style={MainStyle.buttonText}>Start</Text>
-                                </Pressable>
-                            </View>
-                        </View> 
-                        : 
-                        <AlertBox heading="Oops! Something went wrong." message="Please try again later." visible={offline}></AlertBox>
-                    }
-                </>
+                    <View style={MainStyle.container}>
+                        <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
+                            <Text style={MainStyle.containerTitle}>Cardio</Text>
+                            <Pressable style={[MainStyle.button, MainStyle.buttonBlock, MainStyle.spacingNone]} onPress={() => {
+                                setWorkout({name: "Cardio", type: "cardio", started_at: dayjs().format("YYYY-MM-DD HH:mm:ss")})
+                            }}>
+                                <Text style={MainStyle.buttonText}>Start</Text>
+                            </Pressable>
+                        </View>
+                    </View> 
+                    </>
+                    : 
+                    <AlertBox heading="Oops! Something went wrong." message="Please try again later." visible={offline}></AlertBox>
+                }</>
             }
             <View style={{flexGrow: 1, justifyContent: "center", alignItems: "center"}}>
                 <Text style={MainStyle.quoteText}>

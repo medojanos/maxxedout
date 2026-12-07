@@ -1,4 +1,4 @@
-import { Modal, View, TouchableWithoutFeedback, StyleSheet } from "react-native";
+import { Modal, View, TouchableWithoutFeedback, StyleSheet, ScrollView } from "react-native";
 import MainStyle from "../style/MainStyle";
 import KeyboardView from "./KeyboardView";
 
@@ -21,4 +21,12 @@ export default function ModalOverlay({children, onClose, visible}) {
             </View>
         </Modal>
     )
+}
+
+export function ModalContent({children, style}) {
+    return (
+        <ScrollView style={[{flexShrink: 1}, style]}>
+            {children}
+        </ScrollView>
+    );
 }
