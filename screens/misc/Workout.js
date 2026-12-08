@@ -1,6 +1,7 @@
 // React
 import { View, ScrollView, Text, Pressable, TextInput } from "react-native";
 import { useContext, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import dayjs from "dayjs";
 
@@ -22,6 +23,7 @@ import ModalOverlay from "../../components/ModalOverlay";
 import AlertBox from "../../components/AlertBox";
 
 export default function Workout() {
+    const insets = useSafeAreaInsets();
     const { workout, setWorkout } = useContext(Context);
 
     const apiFetch = useApiFetch();
@@ -121,7 +123,7 @@ export default function Workout() {
 
     return (
         <KeyboardView>
-            <ScrollView contentContainerStyle={MainStyle.content}>
+            <ScrollView contentContainerStyle={[MainStyle.content, {paddingBottom: insets.bottom}]}>
                 <AlertBox message={status} visible={!!status} />
                 {workout.id ?
                     <Pressable

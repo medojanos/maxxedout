@@ -3,6 +3,7 @@ import { View, Text, Pressable, TextInput, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useState, useContext } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Misc
 import { Context } from "../../misc/Provider";
@@ -18,6 +19,7 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle"
 
 export default function CreatePlan() {
+    const insets = useSafeAreaInsets();
     const [searchModal, setSearchModal] = useState(false);
     const [status, setStatus] = useState("");
     const [loadingSave, setLoadingSave] = useState(false);
@@ -74,7 +76,7 @@ export default function CreatePlan() {
 
     return (
         <KeyboardView>
-            <ScrollView contentContainerStyle={MainStyle.content}>
+            <ScrollView contentContainerStyle={[MainStyle.content, {paddingBottom: insets.bottom}]}>
                 <AlertBox message={status} visible={!!status} />
                 <TextInput 
                     placeholder="Enter workout name..." 

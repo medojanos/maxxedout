@@ -84,11 +84,11 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
                     open={typePicker}
                     setOpen={setTypePicker}
                     value={type}
-                    containerStyle={{width: "40%"}}
+                    containerStyle={{width: "45%"}}
                     style={MainStyle.input}
                     textStyle={{color: Var.white}}
                     arrowIconStyle={{tintColor: Var.white}}
-                    dropDownContainerStyle={MainStyle.input}
+                    dropDownContainerStyle={[MainStyle.input, {padding: Var.spacing.sm}]}
                     items={[
                         {label: "Type", value: ""}, 
                         {label: "Compound", value: "Compound"},
@@ -99,12 +99,12 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
                 <DropDownPicker
                     open={mgPicker}
                     setOpen={setMgPicker}
-                    containerStyle={{width: "50%"}}
+                    containerStyle={{width: "45%"}}
                     style={MainStyle.input}
                     value={musclegroup}
                     textStyle={{color: Var.white}}
                     arrowIconStyle={{tintColor: Var.white}}
-                    dropDownContainerStyle={MainStyle.input}
+                    dropDownContainerStyle={[MainStyle.input, {padding: Var.spacing.sm}]}
                     items={[
                         {label: "Muscle group", value: ""}, 
                         ...musclegroups.map(mg => (

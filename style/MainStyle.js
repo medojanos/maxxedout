@@ -1,15 +1,17 @@
 import * as Var from "./Variables";
 import { StyleSheet } from "react-native";
 
+export const tabBarHeight = {
+    withLabels: 76,
+    iconsOnly: 64
+};
+
 export default StyleSheet.create({
     /* LAYOUT */
     content: {
         padding: Var.spacing.lg,
         backgroundColor: Var.black,
         flexGrow: 1
-    },
-    tabContent: {
-        paddingBottom: 90
     },
     container : {
         padding: Var.spacing.lg,
@@ -57,11 +59,9 @@ export default StyleSheet.create({
     },
     tabBar: {
         position: "absolute",
-        left: Var.spacing.md,
-        right: Var.spacing.md,
-        bottom: Var.spacing.md,
-        height: 76,
-        borderRadius: Var.borderRadius,
+        height: tabBarHeight.withLabels,
+        borderTopLeftRadius: Var.borderRadius,
+        borderTopRightRadius: Var.borderRadius,
         backgroundColor: Var.darkGray,
         paddingHorizontal: Var.spacing.md,
         paddingTop: Var.spacing.sm,
@@ -70,7 +70,7 @@ export default StyleSheet.create({
         elevation: 0
     },
     tabBarIconOnly: {
-        height: 64
+        height: tabBarHeight.iconsOnly
     },
     tabBarIconPadding: {
         paddingVertical: Var.spacing.sm / 2

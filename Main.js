@@ -48,8 +48,8 @@ function Home() {
           lazy: true,
           swipeEnabled: true,
           tabBarStyle: showTabLabels
-            ? MainStyle.tabBar
-            : [MainStyle.tabBar, MainStyle.tabBarIconOnly],
+            ? [MainStyle.tabBar, { bottom: insets.bottom }]
+            : [MainStyle.tabBar, MainStyle.tabBarIconOnly, { bottom: insets.bottom}],
           tabBarActiveTintColor: Var.red,
           tabBarInactiveTintColor: Var.muted,
           tabBarActiveBackgroundColor: Var.gray,

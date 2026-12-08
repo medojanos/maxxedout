@@ -9,6 +9,7 @@ import PlanModal from "../../components/modals/PlanModal";
 import PlanInfoModal from "../../components/modals/PlanInfoModal";
 import { Context } from "../../misc/Provider";
 import useApiFetch from "../../misc/ApiFetch";
+import useTabBarClearance from "../../misc/useTabBarClearance";
 
 //Style
 import * as Var from "../../style/Variables"
@@ -26,6 +27,7 @@ export default function Plans() {
     const [alert, setAlert] = useState(false);
 
     const { refresh } = useContext(Context);
+    const tabBarClearance = useTabBarClearance();
     
     const apiFetch = useApiFetch();
     const navigation = useNavigation();
@@ -48,7 +50,7 @@ export default function Plans() {
     }, [refresh])
 
     return (
-        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+        <ScrollView contentContainerStyle={[MainStyle.content, tabBarClearance]}>
             <Text style={MainStyle.screenTitle}>Plans.</Text>
             <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Create or edit your training plans</Text>
             <Pressable style={MainStyle.button} onPress={() => {navigation.navigate("CreatePlan")}}>

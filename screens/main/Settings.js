@@ -9,6 +9,7 @@ import RandomName from "../../misc/RandomName";
 import Constants from 'expo-constants';
 import ModalOverlay, { ModalContent } from "../../components/ModalOverlay";
 import useApiFetch from "../../misc/ApiFetch";
+import useTabBarClearance from "../../misc/useTabBarClearance";
 
 // Style
 import * as Var from "../../style/Variables"
@@ -18,6 +19,7 @@ import AlertBox from "../../components/AlertBox";
 
 export default function Settings() {
     const {userData, Logout, setUserData} = useContext(Context);
+    const tabBarClearance = useTabBarClearance();
 
     const [nicknameModal, setNicknameModal] = useState(false);
     const [newNickname, setNewNickname] = useState("");
@@ -54,7 +56,7 @@ export default function Settings() {
     }
 
     return (
-        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+        <ScrollView contentContainerStyle={[MainStyle.content, tabBarClearance]}>
             <View>
                 <Text style={MainStyle.screenTitle}>Settings.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Manage your account and preferences</Text>

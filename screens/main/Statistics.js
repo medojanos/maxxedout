@@ -6,6 +6,7 @@ import { useContext, useEffect, useState } from "react";
 import { Context } from "../../misc/Provider";
 import AlertBox from "../../components/AlertBox";
 import useApiFetch from "../../misc/ApiFetch";
+import useTabBarClearance from "../../misc/useTabBarClearance";
 
 // Style
 import MainStyle from "../../style/MainStyle"
@@ -39,6 +40,7 @@ function MostImpressive(squat, bench, deadlift) {
 }
 
 export default function Statistics() {
+    const tabBarClearance = useTabBarClearance();
     const [statistics, setStatistics] = useState();
     const [offline, setOffline] = useState(false);
     const [loadingStatistics, setLoadingStatistics] = useState(true);
@@ -87,7 +89,7 @@ export default function Statistics() {
     
 
     return (
-        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+        <ScrollView contentContainerStyle={[MainStyle.content, tabBarClearance]}>
             {loadingStatistics ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
             {!loadingStatistics && statistics ?
             <View>

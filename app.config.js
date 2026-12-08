@@ -23,11 +23,12 @@ export default {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#F5EDED"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.medojanos.maxxedout"
     },
     "androidNavigationBar": {
-      "visible": "visible"
+      "visible": "visible",
+      "barStyle": "light-content",
+      "backgroundColor": "#151A18"
     },
     "extra": {
       "eas": {

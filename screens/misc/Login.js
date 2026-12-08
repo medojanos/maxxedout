@@ -1,16 +1,19 @@
 // React
 import { View, Text, TextInput, Pressable, Linking } from "react-native";
 import { useContext, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Misc
 import { Context } from "../../misc/Provider";
 import Constants from 'expo-constants';
 
 // Style
+import * as Var from "../../style/Variables";
 import MainStyle from "../../style/MainStyle";
 import AlertBox from "../../components/AlertBox";
 
 export default function Login() {
+    const insets = useSafeAreaInsets();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [status, setStatus] = useState(null); 
@@ -57,7 +60,7 @@ export default function Login() {
     }
 
     return (
-        <View style={MainStyle.content}>
+        <View style={[MainStyle.content, {paddingBottom: insets.bottom}]}>
             <View style={{height: "10%", alignItems: "center", justifyContent: "center"}}>
                 <Text style={MainStyle.titleText}>MaxxedOut</Text>
             </View>

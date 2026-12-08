@@ -7,6 +7,7 @@ import { Calendar } from "react-native-calendars";
 import { Context } from "../../misc/Provider";
 import AlertBox from "../../components/AlertBox";
 import useApiFetch from "../../misc/ApiFetch";
+import useTabBarClearance from "../../misc/useTabBarClearance";
 
 // Style
 import * as Var from "../../style/Variables"
@@ -25,6 +26,7 @@ export default function Logs() {
     const [loadingWorkouts, setLoadingWorkouts] = useState(false);
 
     const { workout, refresh } = useContext(Context);
+    const tabBarClearance = useTabBarClearance();
 
     const apiFetch = useApiFetch();
 
@@ -81,7 +83,7 @@ export default function Logs() {
     }
 
     return (
-        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+        <ScrollView contentContainerStyle={[MainStyle.content, tabBarClearance]}>
             <View>
                 <Text style={MainStyle.screenTitle}>Training log.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Keep track of your previous workouts</Text>

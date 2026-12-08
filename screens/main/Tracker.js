@@ -13,6 +13,7 @@ import CancelModal from "../../components/modals/CancelModal";
 import { Context } from "../../misc/Provider";
 import displayTime from "../../misc/DisplayTime";
 import RandomQuote from "../../misc/RandomQuote";
+import useTabBarClearance from "../../misc/useTabBarClearance";
 
 // Style
 import * as Var from "../../style/Variables"
@@ -22,6 +23,7 @@ import ModalOverlay, { ModalContent } from "../../components/ModalOverlay";
 
 export default function Tracker() {
     const { userData, workout, setWorkout } = useContext(Context);
+    const tabBarClearance = useTabBarClearance();
 
     const navigation = useNavigation();
     const [offline, setOffline] = useState(false);
@@ -128,7 +130,7 @@ export default function Tracker() {
     }
 
     return (
-        <ScrollView contentContainerStyle={[MainStyle.content, MainStyle.tabContent]}>
+        <ScrollView contentContainerStyle={[MainStyle.content, tabBarClearance]}>
             <AlertBox message={status} visible={!!status} />
             <Text style={[MainStyle.titleText, MainStyle.sectionDescription]}>{userData ? "Welcome, " + userData.nickname : ""}</Text>
             {
