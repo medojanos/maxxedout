@@ -27,9 +27,9 @@ export default function Plans() {
     const [alert, setAlert] = useState(false);
 
     const { refresh } = useContext(Context);
-    const tabBarClearance = useTabBarClearance();
     
     const apiFetch = useApiFetch();
+    const tabBarClearance = useTabBarClearance();
     const navigation = useNavigation();
 
     useEffect(() => {

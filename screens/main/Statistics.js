@@ -10,7 +10,6 @@ import useTabBarClearance from "../../misc/useTabBarClearance";
 
 // Style
 import MainStyle from "../../style/MainStyle"
-import displayTime from "../../misc/DisplayTime";
 
 function MostImpressive(squat, bench, deadlift) {
 
@@ -40,7 +39,6 @@ function MostImpressive(squat, bench, deadlift) {
 }
 
 export default function Statistics() {
-    const tabBarClearance = useTabBarClearance();
     const [statistics, setStatistics] = useState();
     const [offline, setOffline] = useState(false);
     const [loadingStatistics, setLoadingStatistics] = useState(true);
@@ -49,6 +47,7 @@ export default function Statistics() {
     const [loadingExercises, setLoadingExercises] = useState(true);
 
     const apiFetch = useApiFetch();
+    const tabBarClearance = useTabBarClearance();
 
     const { refresh } = useContext(Context);
 
@@ -93,7 +92,7 @@ export default function Statistics() {
             {loadingStatistics ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
             {!loadingStatistics && statistics ?
             <View>
-                <Text style={MainStyle.screenTitle}>Statistics</Text>
+                <Text style={MainStyle.screenTitle}>Statistics.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Your training progress at a glance</Text>
                 <Text style={MainStyle.containerTitle}>Consistency</Text>
                 <View style={MainStyle.container}>

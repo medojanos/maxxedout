@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, Pressable, TextInput, Linking } from "react-native";
+import { View, Text, ScrollView, Pressable, TextInput, Linking, StyleSheet } from "react-native";
 import { useContext, useState } from "react";
 import DropDownPicker from 'react-native-dropdown-picker';
 import { Ionicons } from "@expo/vector-icons";
@@ -16,6 +16,16 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle";
 import Divider from "../../components/Divider";
 import AlertBox from "../../components/AlertBox";
+
+const styles = StyleSheet.create({
+    spacingHorizontalSmall: {
+        marginHorizontal: Var.spacing.sm
+    },
+    link: {
+        color: Var.red,
+        fontWeight: "600"
+    }
+});
 
 export default function Settings() {
     const {userData, Logout, setUserData} = useContext(Context);
@@ -135,7 +145,7 @@ export default function Settings() {
                     <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, {justifyContent: "center"}]}>
                         <TextInput
                             keyboardType="numeric"
-                            style={[MainStyle.input, MainStyle.setInput, MainStyle.spacingHorizontalSmall]}
+                            style={[MainStyle.input, MainStyle.setInput, styles.spacingHorizontalSmall]}
                             value={userData.preferences?.restingTime.minutes.toString() || 0}
                             onChangeText={text => {
                                 if (text !== "" && !/^\d+$/.test(text) || Number(text) > 59) return;
@@ -145,7 +155,7 @@ export default function Settings() {
                         <Text style={MainStyle.strongText}>:</Text>
                         <TextInput
                             keyboardType="numeric"
-                            style={[MainStyle.input, MainStyle.setInput, MainStyle.spacingHorizontalSmall]}
+                            style={[MainStyle.input, MainStyle.setInput, styles.spacingHorizontalSmall]}
                             value={userData.preferences?.restingTime.seconds.toString()}
                             onChangeText={text => {
                                 if (text !== "" && !/^\d+$/.test(text) || Number(text) > 59) return;
@@ -158,6 +168,7 @@ export default function Settings() {
                 <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                     <Text style={MainStyle.lightText}>Bottom tab text: </Text>
                     <DropDownPicker
+                        listMode="SCROLLVIEW"
                         open={picker}
                         setOpen={setPicker}
                         containerStyle={{width: "30%"}}
@@ -182,7 +193,7 @@ export default function Settings() {
                 <Pressable 
                     style={[MainStyle.secondaryButton, {borderColor: Var.red}]} 
                     onPress={() => Linking.openURL(Constants.expoConfig.extra.WEB_URL + "/delete-account")}>
-                    <View style={[MainStyle.inlineContainer, {justifyContent: "center"}]}>
+                    <View style={[MainStyle.inlineContainer, {justifyContent: "center", marginBottom: 0}]}>
                         <Text style={MainStyle.buttonText}>Delete account</Text>
                         <Ionicons name="link" color={Var.white} size={Var.iconSizes.sm}></Ionicons>
                     </View>
@@ -201,9 +212,9 @@ export default function Settings() {
                     <Text style={MainStyle.lightText}>v{Constants.expoConfig.version}</Text>
                 </View>
                 <Divider></Divider>
-                <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
+                <View>
                     <Text style={MainStyle.strongText}>Contact</Text>
-                    <Text style={[MainStyle.lightText, MainStyle.link]} onPress={() => Linking.openURL("mailto:maxxedout@meadowhub.net")}>
+                    <Text style={[MainStyle.lightText, styles.link]} onPress={() => Linking.openURL("mailto:maxxedout@meadowhub.net")}>
                         maxxedout@meadowhub.net
                     </Text>
                 </View>

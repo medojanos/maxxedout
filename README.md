@@ -98,5 +98,5 @@ npm run dev
 <a href="https://github.com/medojanos/MaxxedOut/fork"><img src="https://img.shields.io/github/forks/medojanos/MaxxedOut?style=social"></a>
 <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
 <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-v18+-green.svg"></a>
-<a href="https://docs.expo.dev/"><img src="https://img.shields.io/badge/Expo-v54.0.33-blue.svg"></a>
+<a href="https://docs.expo.dev/"><img src="https://img.shields.io/badge/Expo-v58.1.2-blue.svg"></a>
 </p>

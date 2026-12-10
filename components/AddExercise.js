@@ -1,5 +1,5 @@
 // React
-import { View, Text, Pressable, TextInput } from "react-native";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useState, useEffect } from "react";
 import * as Var from "../style/Variables";
@@ -12,6 +12,20 @@ import AddExerciseModal from "./modals/AddExerciseModal";
 
 // Style
 import MainStyle from "../style/MainStyle"
+
+const styles = StyleSheet.create({
+    exerciseListItem: {
+        backgroundColor: Var.surface,
+        paddingHorizontal: Var.spacing.md,
+        paddingVertical: Var.spacing.lg,
+        borderBottomWidth: 1,
+        borderBottomColor: Var.border
+    },
+    exerciseListItemText: {
+        fontSize: 15,
+        color: Var.white
+    }
+});
 
 export default function AddExercise({visible, addExercise, ownIndex, Close}) {
     const [exercises, setExercises] = useState([]);
@@ -120,9 +134,9 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
                 {!loading && filteredExercises.map((exercise) => (
                     <Pressable
                         key={exercise.id}
-                        style={MainStyle.exerciseListItem}
+                        style={styles.exerciseListItem}
                         onPress={() => setSelectedExercise(exercise)}>
-                        <Text style={MainStyle.exerciseListItemText}>{exercise.name}</Text>
+                        <Text style={styles.exerciseListItemText}>{exercise.name}</Text>
                     </Pressable>                                  
                 ))}
             </ModalContent>

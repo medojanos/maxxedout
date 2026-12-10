@@ -1,5 +1,5 @@
 // React
-import { View, Text, TextInput, Pressable, Linking } from "react-native";
+import { View, Text, TextInput, Pressable, Linking, StyleSheet } from "react-native";
 import { useContext, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,6 +11,21 @@ import Constants from 'expo-constants';
 import * as Var from "../../style/Variables";
 import MainStyle from "../../style/MainStyle";
 import AlertBox from "../../components/AlertBox";
+
+const styles = StyleSheet.create({
+    centerVertically: {
+        marginVertical: "auto"
+    },
+    bottomSection: {
+        marginBottom: Var.spacing.lg,
+        marginTop: "auto"
+    },
+    forgotPasswordLink: {
+        textAlign: "center",
+        textDecorationLine: "underline",
+        fontSize: 15
+    }
+});
 
 export default function Login() {
     const insets = useSafeAreaInsets();
@@ -65,7 +80,7 @@ export default function Login() {
                 <Text style={MainStyle.titleText}>MaxxedOut</Text>
             </View>
             <View style={{height: "50%"}}>
-                <View style={MainStyle.centerVertically}>
+                <View style={styles.centerVertically}>
                     <Text style={[MainStyle.screenTitle, {textAlign: "center"}]}>Log In</Text>
                     <TextInput 
                         placeholder="Enter your email..."
@@ -88,9 +103,9 @@ export default function Login() {
                 </Pressable>
                 <Pressable
                     onPress={() => {Linking.openURL(Constants.expoConfig.extra.WEB_URL + "/password-recovery")}}>
-                    <Text style={[MainStyle.strongText, MainStyle.forgotPasswordLink]}>Forgot password?</Text>
+                    <Text style={[MainStyle.strongText, styles.forgotPasswordLink]}>Forgot password?</Text>
                 </Pressable>
-                <View style={MainStyle.bottomSection}>
+                <View style={styles.bottomSection}>
                     <View style={[MainStyle.inlineContainer, MainStyle.autoMargin]}>
                         <Text style={[MainStyle.lightText, MainStyle.spacingEndSmall]}>Don't have an account?</Text>
                         <Pressable

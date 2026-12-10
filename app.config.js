@@ -25,11 +25,9 @@ export default {
       },
       "package": "com.medojanos.maxxedout"
     },
-    "androidNavigationBar": {
-      "visible": "visible",
-      "barStyle": "light-content",
-      "backgroundColor": "#151A18"
-    },
+    "plugins": [
+        "expo-font"
+    ],
     "extra": {
       "eas": {
         "projectId": "648275ea-05c3-4716-be3f-e0bdd47054e1"

@@ -1,5 +1,5 @@
 // React
-import { View, Text, ScrollView, Pressable, Platform, TextInput } from "react-native";
+import { View, Text, ScrollView, Pressable, Platform, TextInput, StyleSheet } from "react-native";
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,6 +20,22 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle";
 import AlertBox from "../../components/AlertBox";
 import ModalOverlay, { ModalContent } from "../../components/ModalOverlay";
+
+const styles = StyleSheet.create({
+    callout: {
+        backgroundColor: Var.darkGray,
+        borderRadius: Var.borderRadius,
+        borderLeftWidth: 3,
+        borderLeftColor: Var.red,
+        padding: Var.spacing.lg
+    },
+    quoteText: {
+        fontStyle: "italic",
+        textAlign: "center",
+        color: Var.muted,
+        fontSize: Var.fontSize
+    }
+});
 
 export default function Tracker() {
     const { userData, workout, setWorkout } = useContext(Context);
@@ -138,7 +154,7 @@ export default function Tracker() {
                 <>
                     {workout.type !== "cardio" ? 
                     <>
-                        <View style={[MainStyle.container, MainStyle.callout]}>
+                        <View style={[MainStyle.container, styles.callout]}>
                             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                                 <Text style={MainStyle.strongText}>{workout.name}</Text>
                                 <Text style={MainStyle.lightText}>{durationTimer}</Text>
@@ -171,7 +187,7 @@ export default function Tracker() {
                         </View>
                     </>
                     :
-                    <View style={[MainStyle.container, MainStyle.callout]}>
+                    <View style={[MainStyle.container, styles.callout]}>
                         <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone]}>
                                 <Text style={[MainStyle.containerTitle, MainStyle.spacingEndSmall]}>{workout.name}</Text>
@@ -230,7 +246,7 @@ export default function Tracker() {
                 <>
                 { !offline ? 
                     <>
-                    <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, MainStyle.callout]}>
+                    <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, styles.callout]}>
                         <View>
                             <Text style={MainStyle.containerTitle}>Choose a workout</Text>
                             <Text style={MainStyle.lightText}>Or start a blank one</Text>
@@ -256,7 +272,7 @@ export default function Tracker() {
                 }</>
             }
             <View style={{flexGrow: 1, justifyContent: "center", alignItems: "center"}}>
-                <Text style={MainStyle.quoteText}>
+                <Text style={styles.quoteText}>
                     {quote}
                 </Text>
             </View>

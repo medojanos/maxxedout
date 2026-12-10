@@ -1,5 +1,5 @@
 // React
-import { View, Text, ScrollView, Pressable} from "react-native";
+import { View, Text, ScrollView, Pressable, StyleSheet} from "react-native";
 import { useState, useEffect, useContext } from "react";
 import { Calendar } from "react-native-calendars";
 
@@ -14,6 +14,21 @@ import * as Var from "../../style/Variables"
 import MainStyle from "../../style/MainStyle"
 import LogModal from "../../components/modals/LogModal";
 
+const styles = StyleSheet.create({
+    calendar: {
+        backgroundColor: Var.darkGray,
+        borderRadius: Var.borderRadius,
+        padding: Var.spacing.md,
+        marginBottom: Var.spacing.lg,
+        overflow: "hidden"
+    },
+    calendarArrow: {
+        backgroundColor: Var.black,
+        borderRadius: Var.borderRadius,
+        padding: Var.spacing.sm
+    }
+});
+
 export default function Logs() {
     const [workouts, setWorkouts] = useState();
     const [latest, setLatest] = useState();
@@ -26,9 +41,8 @@ export default function Logs() {
     const [loadingWorkouts, setLoadingWorkouts] = useState(false);
 
     const { workout, refresh } = useContext(Context);
-    const tabBarClearance = useTabBarClearance();
-
     const apiFetch = useApiFetch();
+    const tabBarClearance = useTabBarClearance();
 
     useEffect(() => {
         setLatest();
@@ -59,7 +73,7 @@ export default function Logs() {
         .then(data => {
             const marks = {};
             data.data.forEach(workout => {
-                marks[workout.ended_at] = {marked: true, dotColor: Var.red};
+                marks[workout.ended_at.slice(0, 10)] = {marked: true, dotColor: Var.red};
             })
             setMarkedDates(marks);
         })
@@ -88,24 +102,24 @@ export default function Logs() {
                 <Text style={MainStyle.screenTitle}>Training log.</Text>
                 <Text style={[MainStyle.lightText, MainStyle.sectionDescription]}>Keep track of your previous workouts</Text>
             </View>
-            {loadingCalendar ? <Text style={MainStyle.lightText}>Loading...</Text> : null}
-            {!loadingCalendar ? <Calendar 
-                style={MainStyle.calendar}
+            <Calendar
+                style={styles.calendar}
                 enableSwipeMonths
                 firstDay={1}
+                displayLoadingIndicator={loadingCalendar}
                 onDayPress={day => fetchWorkouts("/workouts?date=", day.dateString)}
                 theme={{
                     todayTextColor : Var.red,
                     monthTextColor: Var.white,
                     arrowColor: Var.white,
-                    arrowStyle: MainStyle.calendarArrow,
+                    arrowStyle: styles.calendarArrow,
                     calendarBackground : Var.darkGray,
                     textDayStyle: {color: Var.white},
                     textDisabledColor: Var.gray
                 }}
                 markedDates={markedDates}
                 onMonthChange={fetchMarkedDates}>
-            </Calendar> : null}
+            </Calendar>
             <LogModal
                 visible={logModal}
                 status={logStatus}

@@ -4,7 +4,7 @@ import { BottomTabBar } from "@react-navigation/bottom-tabs";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useContext } from "react";
-import { Platform } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Main Screens
@@ -22,11 +22,32 @@ import { Context } from "./misc/Provider";
 
 // Style
 import { Ionicons } from "@expo/vector-icons";
+import { PlatformPressable } from "@react-navigation/elements";
 import * as Var from "./style/Variables";
-import MainStyle from "./style/MainStyle";
 
 const Tab = createMaterialTopTabNavigator();
 const Stack = createNativeStackNavigator();
+const styles = StyleSheet.create({
+  tabBar: {
+    position: "absolute",
+    borderRadius: Var.borderRadius,
+    backgroundColor: Var.darkGray,
+    marginHorizontal: Var.spacing.md,
+    borderTopWidth: 0
+  },
+  tabBarItem: {
+    borderRadius: Var.borderRadius,
+    overflow: "hidden",
+  },
+  tabBarButton: {
+    justifyContent: "center"
+  },
+  mainHeaderTitle: {
+    color: Var.white,
+    fontSize: 21,
+    fontWeight: "700"
+  }
+});
 const navigationTheme = {
   ...DefaultTheme,
   colors: {
@@ -43,23 +64,21 @@ function Home() {
     <Tab.Navigator
         initialRouteName="Tracker"
         tabBarPosition="bottom"
-        tabBar={(props) => <BottomTabBar {...props} insets={insets} />}
+        tabBar={(props) => <BottomTabBar {...props} insets={{...insets, bottom: 0}} />}
         screenOptions={({ route }) => ({
-          lazy: true,
           swipeEnabled: true,
-          tabBarStyle: showTabLabels
-            ? [MainStyle.tabBar, { bottom: insets.bottom }]
-            : [MainStyle.tabBar, MainStyle.tabBarIconOnly, { bottom: insets.bottom}],
+          tabBarStyle: [styles.tabBar, { height: showTabLabels ? 60 : 50, bottom: insets.bottom }],
           tabBarActiveTintColor: Var.red,
           tabBarInactiveTintColor: Var.muted,
           tabBarActiveBackgroundColor: Var.gray,
-          tabBarItemStyle: MainStyle.tabBarItem,
-          tabBarIconStyle: showTabLabels ? undefined : MainStyle.tabBarIconPadding,
-          tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 4 },
+          tabBarItemStyle: styles.tabBarItem,
+          tabBarButton: (props) => (
+            <PlatformPressable {...props} style={[props.style, styles.tabBarButton]} />
+          ),
+          tabBarLabelStyle: { fontSize: 11, fontWeight: "600"},
           tabBarShowLabel: showTabLabels,
           tabBarHideOnKeyboard : true,
-
-          tabBarIcon: ({ color }) => {
+          tabBarIcon: ({ color, size }) => {
             const icons = {
               Statistics: "stats-chart",
               Logs: "calendar",
@@ -67,7 +86,7 @@ function Home() {
               Plans: "list",
               Settings: "settings",
             };
-            return <Ionicons name={icons[route.name]} size={Var.iconSizes.lg} color={color}/>;
+            return <Ionicons name={icons[route.name]} size={size} color={color}/>;
           },
         })}>
         <Tab.Screen name="Statistics" component={Statistics} />
@@ -92,10 +111,10 @@ export default function Main() {
         <Stack.Screen name="Home" component={Home} options={{
           headerTitle: "MaxxedOut",
           headerStatusBarHeight: Platform.OS === "android" ? 20 : 0,
-          headerTitleStyle: MainStyle.mainHeaderTitle
+          headerTitleStyle: styles.mainHeaderTitle
         }}/>
-        <Stack.Screen name="CreatePlan" component={CreatePlan} options={{headerTitle: "Create Plan.", headerBackButtonDisplayMode: "minimal", headerTitleStyle: MainStyle.mainHeaderTitle}}/>
-        <Stack.Screen name="Workout" component={Workout} options={{headerTitle: workout?.name, headerBackButtonDisplayMode: "minimal", headerTitleStyle: MainStyle.mainHeaderTitle}}/>
+        <Stack.Screen name="CreatePlan" component={CreatePlan} options={{headerTitle: "Create Plan.", headerBackButtonDisplayMode: "minimal", headerTitleStyle: styles.mainHeaderTitle}}/>
+        <Stack.Screen name="Workout" component={Workout} options={{headerTitle: workout?.name, headerBackButtonDisplayMode: "minimal", headerTitleStyle: styles.mainHeaderTitle}}/>
       </Stack.Navigator>
     </NavigationContainer>
   )

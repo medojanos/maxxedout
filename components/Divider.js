@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import MainStyle from "../style/MainStyle";
+import * as Var from "../style/Variables";
 
 export default function Divider() {
-    return <View style={MainStyle.divider} />;
+    return <View style={{height: 1, backgroundColor: Var.border, marginVertical: Var.spacing.md}} />;
 }

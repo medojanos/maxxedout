@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 
 // Style
 import * as Var from '../style/Variables';
-import MainStyle from '../style/MainStyle';
 import { View } from 'react-native';
 
 export default function ReArrange({index, list, onMove}) {
@@ -15,7 +14,7 @@ export default function ReArrange({index, list, onMove}) {
         onMove(newList);
     }
     return (
-        <View style={MainStyle.spacingRightSmall}>
+        <View style={{marginRight: Var.spacing.sm}}>
             <Ionicons name="chevron-up" color={Var.white} size={Var.iconSizes.sm} onPress={() => Move(index, index-1)}></Ionicons>
             <Ionicons name="chevron-down" color={Var.white} size={Var.iconSizes.sm} onPress={() => Move(index, index+1)}></Ionicons>
         </View>

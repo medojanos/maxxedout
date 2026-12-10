@@ -1,10 +1,13 @@
 <h1>Change Log</h1>
 <p>All notable changes to this project will be documented in this file</p>
 
-<h2>v0.2.3</h2>
+<h2>v0.2.3/h2>
 <h3>Changes</h3>
 <p>Added swipe navigation</p>
 <p>Centralized header styles</p>
+<p>UI improvement</p>
+<h3>Bugfixes</h3>
+<p>Small bugfixes</p>
 
 <h2>v0.2.2</h2>
 <h3>Changes</h3>
