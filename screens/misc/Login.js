@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // Misc
 import { Context } from "../../misc/Provider";
 import Constants from 'expo-constants';
+import { setData } from "../../misc/Storage";
+import { parseApiResponse } from "../../misc/ApiFetch";
 
 // Style
 import * as Var from "../../style/Variables";
@@ -54,21 +56,20 @@ export default function Login() {
                 })
             })
 
-            const data = await res.json();
+            const data = await parseApiResponse(res);
 
-            if (res.ok) {
-                setRefreshToken(data.data.refresh_token);
-                setAccessToken(data.data.access_token);
-                setUserData(data.data.userData);
-            } else {
-                setAlert(true)
-                setStatus(data.error);
-            }
+            await Promise.all([
+                setData("refresh_token", data.data.refresh_token),
+                setData("access_token", data.data.access_token),
+            ]);
+            setRefreshToken(data.data.refresh_token);
+            setAccessToken(data.data.access_token);
+            setUserData(data.data.userData);
         }
         catch (error) {
             setAlert(true)
             setHeading("Oops! Something went wrong.")
-            setStatus("Please try again later.")
+            setStatus(error.message || "Please try again later.")
         } finally {
             setLoading(false);
         }

@@ -22,10 +22,6 @@ export default function ExerciseInfoModal({id, name, maxWidth}) {
     useEffect(() => {
         setLoading(true);
         apiFetch("/exercises/" + id)
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => setExerciseInfos(data.data))
         .catch(() => setError(true))
         .finally(() => setLoading(false));

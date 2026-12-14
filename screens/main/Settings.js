@@ -120,9 +120,7 @@ export default function Settings() {
                                 "nickname" : newNickname
                             })
                         })
-                        .then(async res => {
-                            const data = await res.json();
-                            if (!res.ok) throw new Error(data.error)
+                        .then(data => {
                             setUserData(prev => ({...prev, nickname: newNickname}));
                             setStatus(data.message);
                         })
@@ -146,20 +144,20 @@ export default function Settings() {
                         <TextInput
                             keyboardType="numeric"
                             style={[MainStyle.input, MainStyle.setInput, styles.spacingHorizontalSmall]}
-                            value={userData.preferences?.restingTime.minutes.toString() || 0}
+                            value={String(userData.preferences?.restingTime?.minutes ?? 0)}
                             onChangeText={text => {
-                                if (text !== "" && !/^\d+$/.test(text) || Number(text) > 59) return;
-                                setUserData(prev => ({...prev, preferences: {...prev.preferences, restingTime: {...prev.preferences.restingTime, minutes: Number(text)}}}));
+                                if (text !== "" && (!/^\d+$/.test(text) || Number(text) > 59)) return;
+                                setUserData(prev => ({...prev, preferences: {...prev.preferences, restingTime: {...prev.preferences.restingTime, minutes: text === "" ? 0 : Number(text)}}}));
                                 }}>
                         </TextInput>
                         <Text style={MainStyle.strongText}>:</Text>
                         <TextInput
                             keyboardType="numeric"
                             style={[MainStyle.input, MainStyle.setInput, styles.spacingHorizontalSmall]}
-                            value={userData.preferences?.restingTime.seconds.toString()}
+                            value={String(userData.preferences?.restingTime?.seconds ?? 0)}
                             onChangeText={text => {
-                                if (text !== "" && !/^\d+$/.test(text) || Number(text) > 59) return;
-                                setUserData(prev => ({...prev, preferences: {...prev.preferences, restingTime: {...prev.preferences.restingTime, seconds: Number(text)}}}));
+                                if (text !== "" && (!/^\d+$/.test(text) || Number(text) > 59)) return;
+                                setUserData(prev => ({...prev, preferences: {...prev.preferences, restingTime: {...prev.preferences.restingTime, seconds: text === "" ? 0 : Number(text)}}}));
                                 }}>
                         </TextInput>
                     </View>
@@ -172,11 +170,11 @@ export default function Settings() {
                         open={picker}
                         setOpen={setPicker}
                         containerStyle={{width: "30%"}}
-                        style={MainStyle.input}
-                        textStyle={{color: Var.white}}
+                        style={MainStyle.dropdown}
+                        textStyle={MainStyle.dropdownText}
                         value={userData.preferences?.bottomTabText || "Show"}
-                        arrowIconStyle={{tintColor: Var.white}}
-                        dropDownContainerStyle={MainStyle.input}
+                        arrowIconStyle={MainStyle.dropdownArrow}
+                        dropDownContainerStyle={MainStyle.dropdownContainer}
                         items={[{label: "Show", value: "Show"}, {label: "Hide", value: "Hide"}]}
                         setValue={value => setUserData(prev => ({...prev, preferences: {...prev.preferences, bottomTabText: value()}}))}>
                     </DropDownPicker>
@@ -257,11 +255,7 @@ export default function Settings() {
                                 "currentPassword": currentPassword
                             })
                         })
-                        .then(async res => {
-                            const data = await res.json();
-                            if (!res.ok) throw new Error(data.error)
-                            setStatus(data.message);
-                        })
+                        .then(data => setStatus(data.message))
                         .catch(err => setStatus(err.message)).finally(() => setLoadingPassword(false));
                     }}>
                         <Text style={MainStyle.buttonText}>{loadingPassword ? "Loading..." : "Save"}</Text>

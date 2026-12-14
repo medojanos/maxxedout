@@ -32,10 +32,6 @@ export default function AddExerciseModal({visible, exercise, addExercise, Close,
         setLoading(true);
 
         apiFetch("/exercises/" + exercise.id)
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => {
             if (active) {
                 setExerciseInfos(data.data);

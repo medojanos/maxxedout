@@ -55,8 +55,7 @@ export default function App() {
                     setWorkout(await getJson("workout"));
                     return;
                 }
-                const res = await apiFetch("/auth");
-                if (!res.ok) return setUserData(null);
+                await apiFetch("/auth");
                 setUserData(await getJson("user"));
                 setWorkout(await getJson("workout"));
             }

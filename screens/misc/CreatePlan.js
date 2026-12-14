@@ -164,17 +164,12 @@ export default function CreatePlan() {
                                     }))
                                 })
                             })
-                            .then(async res => {
-                                if (res.ok) {
-                                    Refresh();
-                                    setPlanDraft({name : "", ownIndex : 0, exercises : []});
-                                    navigation.popToTop();
-                                } else {
-                                    const data = await res.json();
-                                    setStatus(data.error);
-                                }
+                            .then(() => {
+                                Refresh();
+                                setPlanDraft({name : "", ownIndex : 0, exercises : []});
+                                navigation.popToTop();
                             })
-                            .catch(() => setStatus("Network error")).finally(() => setLoadingSave(false));
+                            .catch(error => setStatus(error.message)).finally(() => setLoadingSave(false));
                             }}>
                         <Text style={MainStyle.buttonText}>{loadingSave ? "Loading..." : "Save"}</Text>
                     </Pressable>
