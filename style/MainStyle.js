@@ -111,12 +111,28 @@ export default StyleSheet.create({
         backgroundColor: Var.black,
         color: Var.white,
         padding: Var.spacing.md,
-        borderRadius: Var.borderRadius - 4,
+        borderRadius: Var.borderRadius,
         maxWidth: "100%",
         borderWidth: 1,
         borderColor: Var.border,
+        marginVertical: Var.spacing.sm
+    },
+    dropdown: {
+        backgroundColor: Var.black,
+        borderWidth: 1,
+        borderColor: Var.border,
         marginVertical: Var.spacing.sm,
-        minHeight: 46
+    },
+    dropdownContainer: {
+        backgroundColor: Var.black,
+        borderWidth: 1,
+        borderColor: Var.border,
+    },
+    dropdownText: {
+        color: Var.white
+    },
+    dropdownArrow: {
+        tintColor: Var.white
     },
     setInput : {
         textAlign: "center",

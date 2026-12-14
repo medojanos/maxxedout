@@ -37,10 +37,6 @@ export default function Plans() {
         setPlans();
         setAlert(false);
         apiFetch("/plans")
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => {
             setPlans(data.data);
             setAlert(false);

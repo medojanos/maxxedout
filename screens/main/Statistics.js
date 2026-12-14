@@ -56,10 +56,6 @@ export default function Statistics() {
         setStatistics();
         setOffline(false);
         apiFetch("/statistics")
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => setStatistics(data.data))
         .catch(() => setOffline(true)).finally(() => setLoadingStatistics(false));
     }, [refresh]);
@@ -68,10 +64,6 @@ export default function Statistics() {
         setLoadingExercises(true);
         setExercises([]);
         apiFetch("/statistics/getExercises")
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => setExercises(data.data))
         .catch(() => setOffline(true)).finally(() => setLoadingExercises(false));
     }, [refresh]);

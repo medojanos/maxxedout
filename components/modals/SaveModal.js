@@ -29,19 +29,13 @@ export default function SaveModal( { saveModal, setSaveModal, setWorkout, body, 
                     method: "POST",
                     body: JSON.stringify(body)
                 })
-                .then(async res => {
-                    if (res.ok) {
-                        Refresh();
-                        navigation.popToTop();
-                        setWorkout(null);
-                    } 
-                    else {
-                        const data = await res.json();
-                        setStatus(data.error);
-                    }
+                .then(() => {
+                    Refresh();
+                    navigation.popToTop();
+                    setWorkout(null);
                     setSaveModal(false);
                 })
-                .catch(() => { setStatus("Network error"); setSaveModal(false); })
+                .catch(error => { setStatus(error.message); setSaveModal(false); })
                 .finally(() => setLoadingSave(false));
             }}>
                 <Text style={MainStyle.buttonText}>{loadingSave ? "Loading..." : "Yes"}</Text>

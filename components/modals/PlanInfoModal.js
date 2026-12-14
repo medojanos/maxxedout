@@ -28,12 +28,8 @@ export default function PlanInfoModal({ Close, visible, id, name }) {
         setStatus("");
         setLoading(true);
         apiFetch("/plans/info/" + id)
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => { if (active) setPlanInfo(data.data); })
-        .catch(() => { if (active) setStatus("Network error"); })
+        .catch(error => { if (active) setStatus(error.message); })
         .finally(() => { if (active) setLoading(false); });
 
         return () => {
@@ -44,8 +40,9 @@ export default function PlanInfoModal({ Close, visible, id, name }) {
     function calculateEstimatedTime(exercise, set) {
         if (set <= 0) return 0;
 
-        const restMinutes = userData.preferences?.restingTime.minutes ?? 5;
-        return (set - 1) * restMinutes * 60 + 300 + ((exercise - 1) * 120);
+        const restingTime = userData.preferences?.restingTime;
+        const restSeconds = ((restingTime?.minutes ?? 3) * 60) + (restingTime?.seconds ?? 0);
+        return (set - 1) * restSeconds + 300 + ((exercise - 1) * 120);
     }
 
     return (

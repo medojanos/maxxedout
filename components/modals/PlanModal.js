@@ -40,14 +40,10 @@ export default function PlanModal({ Close, visible, id, name }) {
         setLoadingPlan(true);
         setStatus("");
         apiFetch("/plans/" + id)
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => {
             if (active) setPlan({ id: id, name: name, ownIndex: 0, exercises: Array.from(data.data, ex => ({id: ex.id, name: ex.name, sets: ex.sets == 0 ? "" : ex.sets.toString()})) });
         })
-        .catch(() => { if (active) setStatus("Network error"); })
+        .catch(error => { if (active) setStatus(error.message); })
         .finally(() => { if (active) setLoadingPlan(false); });
 
         return () => {
@@ -176,14 +172,12 @@ export default function PlanModal({ Close, visible, id, name }) {
                     setLoadingDelete(true);
                     setDeleteError("");
                     apiFetch("/plans/" + id, { method: "DELETE"})
-                    .then(res => {
-                        if (res.ok) {
-                            setDeleteModal(false);
-                            Refresh();
-                            Close();
-                        } else setDeleteError("Could not delete plan");
+                    .then(() => {
+                        setDeleteModal(false);
+                        Refresh();
+                        Close();
                     })
-                    .catch(() => setDeleteError("Network error"))
+                    .catch(error => setDeleteError(error.message))
                     .finally(() => setLoadingDelete(false));
                 }}>
                     <Text style={MainStyle.buttonText}>{loadingDelete ? "Loading..." : "Yes"}</Text>
@@ -205,13 +199,11 @@ export default function PlanModal({ Close, visible, id, name }) {
                             }))
                         })
                     })
-                    .then(res => {
-                        if (res.ok) {
-                            Refresh();
-                            Close();
-                        } else res.json().then(data => setStatus(data.error))
+                    .then(() => {
+                        Refresh();
+                        Close();
                     })
-                    .catch(() => setStatus("Network error"))
+                    .catch(error => setStatus(error.message))
                     .finally(() => setLoadingSave(false));
                 }}>
                     <Text style={MainStyle.buttonText}>{loadingSave ? "Loading..." : "Save"}</Text>

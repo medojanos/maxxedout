@@ -58,14 +58,8 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
         setExercises([]);
         setMuscleGroups([]);
         Promise.all([
-            apiFetch("/exercises").then(async res => {
-                if (!res.ok) throw new Error();
-                return res.json();
-            }),
-            apiFetch("/muscle_groups").then(async res => {
-                if (!res.ok) throw new Error();
-                return res.json();
-            })
+            apiFetch("/exercises"),
+            apiFetch("/muscle_groups")
         ])
         .then(([exerciseData, muscleGroupData]) => {
             setExercises(exerciseData.data);
@@ -95,14 +89,17 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
             <AlertBox message="Could not load exercises" visible={offline}></AlertBox>
             <View style={[MainStyle.inlineContainer, MainStyle.spacingNone, {zIndex: 1}]}>
                 <DropDownPicker
+                    listMode="SCROLLVIEW"
+                    scrollViewProps={{nestedScrollEnabled: true}}
+                    maxHeight={200}
                     open={typePicker}
                     setOpen={setTypePicker}
                     value={type}
                     containerStyle={{width: "45%"}}
-                    style={MainStyle.input}
-                    textStyle={{color: Var.white}}
-                    arrowIconStyle={{tintColor: Var.white}}
-                    dropDownContainerStyle={[MainStyle.input, {padding: Var.spacing.sm}]}
+                    style={MainStyle.dropdown}
+                    textStyle={MainStyle.dropdownText}
+                    arrowIconStyle={MainStyle.dropdownArrow}
+                    dropDownContainerStyle={MainStyle.dropdownContainer}
                     items={[
                         {label: "Type", value: ""}, 
                         {label: "Compound", value: "Compound"},
@@ -111,14 +108,17 @@ export default function AddExercise({visible, addExercise, ownIndex, Close}) {
                     setValue={setType}>
                 </DropDownPicker>
                 <DropDownPicker
+                    listMode="SCROLLVIEW"
+                    scrollViewProps={{nestedScrollEnabled: true}}
+                    maxHeight={200}
                     open={mgPicker}
                     setOpen={setMgPicker}
                     containerStyle={{width: "45%"}}
-                    style={MainStyle.input}
+                    style={MainStyle.dropdown}
                     value={musclegroup}
-                    textStyle={{color: Var.white}}
-                    arrowIconStyle={{tintColor: Var.white}}
-                    dropDownContainerStyle={[MainStyle.input, {padding: Var.spacing.sm}]}
+                    textStyle={MainStyle.dropdownText}
+                    arrowIconStyle={MainStyle.dropdownArrow}
+                    dropDownContainerStyle={MainStyle.dropdownContainer}
                     items={[
                         {label: "Muscle group", value: ""}, 
                         ...musclegroups.map(mg => (

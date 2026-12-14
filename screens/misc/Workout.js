@@ -132,10 +132,7 @@ export default function Workout() {
                         onPress={() => {
                             setLoadingRecent(true);
                             apiFetch("/workouts?name=" + encodeURIComponent(workout.name))
-                                .then(async res => {
-                                    const data = await res.json();
-                                    if (!res.ok) throw new Error(data.error);
-
+                                .then(data => {
                                     const recentExercises = data.data;
                                     const matchedExercise = recentExercises?.find(recentWorkout =>
                                         workout.plan.some(exercise => exercise.name === recentWorkout.name)

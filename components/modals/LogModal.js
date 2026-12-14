@@ -77,11 +77,7 @@ export default function LogModal({visible, Close, workouts, status, loading}) {
                         apiFetch("/workouts/" + workoutToDelete, {
                             method: "DELETE"
                         })
-                        .then(async res => {
-                            if (!res.ok) {
-                                const data = await res.json();
-                                throw new Error(data.error);
-                            }
+                        .then(() => {
                             Refresh();
                             setDeleteModal(false);
                             Close();

@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     calendarArrow: {
         backgroundColor: Var.black,
         borderRadius: Var.borderRadius,
-        padding: Var.spacing.sm
+        padding: Var.spacing.md
     }
 });
 
@@ -40,7 +40,7 @@ export default function Logs() {
     const [loadingCalendar, setLoadingCalendar] = useState(true);
     const [loadingWorkouts, setLoadingWorkouts] = useState(false);
 
-    const { workout, refresh } = useContext(Context);
+    const { refresh } = useContext(Context);
     const apiFetch = useApiFetch();
     const tabBarClearance = useTabBarClearance();
 
@@ -49,9 +49,7 @@ export default function Logs() {
         setLatestStatus();
         setLoadingLatest(true);
         apiFetch("/workouts/?limit=5")
-        .then(async res => {
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error);
+        .then(data => {
             setLatest(data.data);
             setLatestStatus();
         })
@@ -66,10 +64,6 @@ export default function Logs() {
         setLoadingCalendar(true);
         setMarkedDates({});
         apiFetch("/workouts?month=" + date.year + "-" + String(date.month).padStart(2, '0'))
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => {
             const marks = {};
             data.data.forEach(workout => {
@@ -86,11 +80,7 @@ export default function Logs() {
         setWorkouts();
         setLoadingWorkouts(true);
         apiFetch(url + param)
-        .then(async res => {
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error);
-            setWorkouts(data.data);
-        })
+        .then(data => setWorkouts(data.data))
         .catch(error => setLogStatus(error.message))
         .finally(() => setLoadingWorkouts(false));
         setLogModal(true);
@@ -104,7 +94,6 @@ export default function Logs() {
             </View>
             <Calendar
                 style={styles.calendar}
-                enableSwipeMonths
                 firstDay={1}
                 displayLoadingIndicator={loadingCalendar}
                 onDayPress={day => fetchWorkouts("/workouts?date=", day.dateString)}

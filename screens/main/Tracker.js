@@ -39,6 +39,11 @@ const styles = StyleSheet.create({
 
 export default function Tracker() {
     const { userData, workout, setWorkout } = useContext(Context);
+
+    function getRestSeconds() {
+        const restingTime = userData.preferences?.restingTime;
+        return ((restingTime?.minutes ?? 3) * 60) + (restingTime?.seconds ?? 0);
+    }
     const tabBarClearance = useTabBarClearance();
 
     const navigation = useNavigation();
@@ -48,8 +53,8 @@ export default function Tracker() {
     const [durationTimer, setDurationTimer] = useState("00:00");
     
     const restingInterval = useRef(null);
-    const [remainingTime, setRemainingTime] = useState(userData.preferences?.restingTime.minutes * 60 + userData.preferences?.restingTime.seconds);
-    const [restingTimer, setRestingTimer] = useState(displayTime(userData.preferences?.restingTime.minutes * 60 + userData.preferences?.restingTime.seconds));
+    const [remainingTime, setRemainingTime] = useState(getRestSeconds);
+    const [restingTimer, setRestingTimer] = useState(() => displayTime(getRestSeconds()));
     const [endRestingTime, setEndRestingTime] = useState(null);
     const [notificationId, setNotificationId] = useState(null);
 
@@ -71,7 +76,7 @@ export default function Tracker() {
 
     useEffect(() => {
         if (!restingInterval.current) {
-            const totalSeconds = userData.preferences?.restingTime.minutes * 60 + userData.preferences?.restingTime.seconds;
+            const totalSeconds = getRestSeconds();
             setRemainingTime(totalSeconds);
             setRestingTimer(displayTime(totalSeconds));
         }
@@ -80,10 +85,14 @@ export default function Tracker() {
     useEffect(() => {
         if (!workout) return;
         clearInterval(durationInterval.current);
-        durationInterval.current = setInterval(() => {
+
+        const updateDuration = () => {
             const diff = Math.floor((Date.now() - new Date(workout.started_at)) / 1000);
             setDurationTimer(displayTime(diff));
-        }, 1000);
+        };
+
+        updateDuration();
+        durationInterval.current = setInterval(updateDuration, 1000);
         return () => clearInterval(durationInterval.current);
     }, [workout?.started_at]);
 
@@ -93,6 +102,8 @@ export default function Tracker() {
                 if (restingInterval.current || !remainingTime) return;
                 const secs = Math.max(1, remainingTime);
                 const end = new Date(Date.now() + secs * 1000 + 1000);
+                setRemainingTime(secs);
+                setRestingTimer(displayTime(secs));
                 setEndRestingTime(end);
                 restingInterval.current = setInterval(() => {
                     const now = new Date();
@@ -124,12 +135,7 @@ export default function Tracker() {
             case "pause":
                 clearInterval(restingInterval.current);
                 restingInterval.current = null;
-                if (endRestingTime) {
-                    const now = new Date();
-                    const diff = Math.max(0, Math.floor((endRestingTime - now) / 1000));
-                    setRemainingTime(diff);
-                    setRestingTimer(displayTime(diff));
-                }
+                setEndRestingTime(null);
                 if (notificationId && Platform.OS != "web") {
                     await Notifications.cancelScheduledNotificationAsync(notificationId);
                     setNotificationId(null);
@@ -138,7 +144,7 @@ export default function Tracker() {
             case "reset":
                 await handleTimer("pause");
                 setEndRestingTime(null);
-                const totalSeconds = userData.preferences?.restingTime.minutes * 60 + userData.preferences?.restingTime.seconds;
+                const totalSeconds = getRestSeconds();
                 setRemainingTime(totalSeconds);
                 setRestingTimer(displayTime(totalSeconds));
                 break;

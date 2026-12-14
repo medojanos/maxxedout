@@ -31,10 +31,6 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
         setPlans();
         setOffline(false);
         apiFetch("/plans")
-        .then(async res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
         .then(data => setPlans(data.data))
         .catch(() => { setOffline(true); isOffline(true); })
         .finally(() => setLoadingPlans(false));
@@ -55,10 +51,6 @@ export default function PlanSelectModal({Close, visible, isOffline}) {
                             onPress={() => {
                                 setLoadingPlanId(plan.id);
                                 apiFetch("/plans/" + plan.id)
-                                .then(async res => {
-                                    if (!res.ok) throw new Error();
-                                    return res.json();
-                                })
                                 .then(data => {
                                     setWorkout({id: plan.id, name: plan.name, started_at: dayjs().format("YYYY-MM-DD HH:mm:ss"), ownIndex : 0, plan: Array.from(data.data, exercise => ({id: exercise.id, name: exercise.name, type: exercise.type, sets: Array.from({length: exercise.sets}, () => ({"weight": "", "rep": ""}))}))});
                                     Close();
